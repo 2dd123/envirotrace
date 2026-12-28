@@ -31,12 +31,13 @@ header .green,.green,#bar button,.modes button.active{background:var(--accent);c
 #mini{position:absolute;right:18px;top:112px;width:246px;z-index:430;text-align:left;padding:15px;display:block;font-weight:400;line-height:1.45}
 #mini b{font-size:20px;display:block;letter-spacing:-.5px}#mini strong{display:block;margin-bottom:7px}#mini[hidden],#card:not([hidden])~#mini{display:none}#mini .hrow{margin:3px 0}#mini .hrow b{font-size:13px}#mini .cap{margin:0 0 6px;color:var(--violet)}#mini small{font-size:11px}
 @media(max-width:1050px){#mini{display:none}}@media(max-width:750px){header b{font-size:16px}header button,header .green{font-size:11px;padding:8px 6px}header{gap:4px}#mobile{color:var(--text)}#legend{bottom:133px;left:10px}#card{top:22%;max-height:76%;width:96%;right:2%}#bar input{width:60px}#bar{gap:3px;font-size:11px}#mobileHealth{max-width:95%;text-align:left;font-size:11px;bottom:81px}#counter{font-size:11px}#viewerBox{padding:14px}}@media(max-width:370px){header svg{display:none}}
+@media(max-width:750px){#q,#sub,#state{font-size:16px}#side button,#side select{min-height:44px}#card .x{min-height:44px}#bar{bottom:calc(26px + env(safe-area-inset-bottom,0px))}#card{overscroll-behavior:contain}#side{overscroll-behavior:contain}}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
 </style>
 <header><svg width="33" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#006e62"/><path d="M4 19Q7 5 19 6T31 18Q28 29 17 30T4 19M9 19Q11 10 19 11T26 18Q24 25 17 25T9 19M14 19Q16 14 20 16T20 20T14 19" fill="none" stroke="#bdffdb" stroke-width="1.5"/></svg><b>EnviroTrace</b><small>U.S. environmental atlas</small><span style="flex:1"></span><button id=theme onclick="theme()">☾ Dark</button><button id=mobile>Filters</button><button onclick="home()">U.S. view</button><button class=green onclick="sources.showModal()">Sources</button></header>
 <main><aside id=side><div class=line><strong>Find a neighborhood</strong><button id=reset onclick="resetAll()">Reset all</button></div><br>
-<input id=q type=search aria-label="Search places" placeholder="ZIP, city, facility or lat, lon">
+<input id=q type=search aria-label="Search places" placeholder="ZIP, coordinates or facility">
 <div class=line style="margin-top:8px"><select id=state aria-label=State><option value="">All states & territories</option></select><button class=green onclick="findPlace()">Find</button></div>
-<div id=note class=hint></div><div id=pinbox><div class=line><b id=spot>Search distance</b><button id=clear onclick="ringAt(radius?null:map.getCenter())">Set pin</button></div><div class=modes id=modes></div><small id=coords></small><small>Miles from pin · Search only, not exposure</small><button id=areaCSV hidden style="margin-top:9px;width:100%" onclick="downloadArea()"></button></div>
+<p class=hint>ZIP and coordinates set a search pin. City or facility text filters reporting records; street addresses are not supported. Drag the pin to refine your location.</p><div id=note class=hint role=status aria-live=polite></div><div id=pinbox><div class=line><b id=spot>Search distance</b><button id=clear onclick="ringAt(radius?null:map.getCenter())">Set pin</button></div><div class=modes id=modes></div><small id=coords></small><small>Distance from pin is a geographic filter, not an exposure estimate. Missing records do not establish safety.</small><button id=areaCSV hidden style="margin-top:9px;width:100%" onclick="downloadArea()"></button></div>
 <select id=metric aria-label="Cancer incidence map" onchange="changeMap()"><option value="-1">Cancer layer · Off</option><option value="0">All cancers · rate</option><option value="1">Leukemia · rate</option><option value="2">Lung & bronchus · rate</option><option value="3">Liver & bile duct · rate</option></select><button id=health onclick="showHealth()">County cancer data <span>2019–23 ↗</span></button>
 <div class=cap>Map layers</div><div id=layers></div>
 <div class=cap>Substance or CAS number</div><input type=search id=sub list=names placeholder="Try benzene or ozone" aria-label=Substance><datalist id=names></datalist>
@@ -250,7 +251,7 @@ function findPlace(){
  $('note').textContent=''
  if(!raw){if(radius)ringAt(radius);return apply()}
  let p=Z[raw],xy=raw.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/)
- if(xy)p=xy.slice(1).map(Number)
+ if(xy){p=xy.slice(1).map(Number);if(Math.abs(p[0])>90||Math.abs(p[1])>180){$('note').textContent='Latitude must be −90 to 90 and longitude −180 to 180.';return}}
  if(p){
  if(xy&&!locateCounty(L.latLng(p))){$('note').textContent='Choose a point inside a mapped US county.';return}
  $('q').value='';$('state').value='';ringAt(p);$('note').textContent=xy?'Coordinates selected':raw+' · Census ZIP area reference point';return
