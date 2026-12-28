@@ -37,7 +37,7 @@ header .green,.green,#bar button,.modes button.active{background:var(--accent);c
 <main><aside id=side><div class=line><strong>Explore a location</strong><button id=reset onclick="resetAll()">Reset all</button></div><br>
 <input id=q type=search aria-label="Search places" placeholder="Address, city, ZIP or coordinates">
 <div class=line style="margin-top:8px"><select id=state aria-label=State><option value="">All states & territories</option></select><button class=green onclick="findPlace()">Find</button></div>
-<p class=hint>ZIP and coordinates work locally. Address and city searches use the US Census geocoder. For a city, include the state. Your search is sent only when you press Find.</p><div id=note class=hint role=status aria-live=polite></div><div id=overview class=box aria-live=polite></div><div id=pinbox><p class=hint>Pan or zoom to explore. Results follow the visible map.</p><div hidden><b id=spot></b><button id=clear></button><div id=modes></div><small id=coords></small></div><button id=areaCSV hidden style="margin-top:9px;width:100%" onclick="downloadArea()"></button></div>
+<p class=hint>Search navigates the map. ZIP and coordinates work locally; address lookup uses the US Census geocoder when available. City-only matching is not guaranteed.</p><div id=note class=hint role=status aria-live=polite></div><div id=overview class=box aria-live=polite></div><div id=pinbox><p class=hint>Pan or zoom to explore. Results follow the visible map.</p><div hidden><b id=spot></b><button id=clear></button><div id=modes></div><small id=coords></small></div><button id=areaCSV hidden style="margin-top:9px;width:100%" onclick="downloadArea()"></button></div>
 <select id=metric aria-label="Cancer incidence map" onchange="changeMap()"><option value="-1">Community health pins · Off</option><option value="0">All cancers · county rate pins</option><option value="1">Leukemia · rate</option><option value="2">Lung & bronchus · rate</option><option value="3">Liver & bile duct · rate</option></select><button id=health onclick="showHealth()">County cancer data <span>2019–23 ↗</span></button>
 <div class=cap>Map layers</div><div id=layers></div>
 <div class=cap>Substance or CAS number</div><input type=search id=sub list=names placeholder="Try benzene or ozone" aria-label=Substance><datalist id=names></datalist>
@@ -88,7 +88,7 @@ function rows(a){return a.map(d=>'<button class=result onclick="detail(D['+d.id+
 function listing(){$('results').innerHTML=(rows(view.slice(0,limit))||'<p>No matches in view. Try broader filters or U.S. view.</p>')+(view.length>limit?'<button onclick="limit+=30;listing()">Show more</button>':'')}
 function panel(name,html){let c=$('card');c.innerHTML='<button class=x onclick="hide()">Close</button><h2>'+esc(name)+'</h2>'+html;c.hidden=false;c.scrollTop=0}
 function apply(fit=true){
- let q=norm($('q').value),s=$('state').value,m=$('medium').value,c=norm($('sub').value),lo=+$('start').value,hi=+$('end').value
+ let q='',s=$('state').value,m=$('medium').value,c=norm($('sub').value),lo=+$('start').value,hi=+$('end').value
  if(lo>hi||lo<1957||hi>2026){alert('Choose a year range within 1957–2026.');return}
  hide();limit=15;let counts=[0,0,0]
  F=D.filter(d=>{
@@ -102,7 +102,7 @@ function apply(fit=true){
  $('areaCSV').textContent='Export radius CSV · '+fmt(F.length)+' locations & events'
  counts.forEach((n,i)=>$('n'+i).textContent=fmt(n))
  $('overview').innerHTML='<strong>'+ (radius?'Your search area':'Matching records')+'</strong>'+types.map((t,i)=>'<div class=hrow>'+t+'<b>'+fmt(F.filter(d=>d[0]===i).length)+'</b></div>').join('')+'<small>Historical reporting locations, not a risk score. Affected area is unknown unless documented by the source.</small>'
- if(fit){closeMenu();map.invalidateSize({pan:false});if(!radius&&(s||q||c)&&F.length)map.fitBounds(F.map(d=>d.point),{maxZoom:12,padding:[45,65],animate:false})}
+ if(fit){closeMenu();map.invalidateSize({pan:false});if(s&&F.length)map.fitBounds(F.map(d=>d.point),{maxZoom:12,padding:[45,65],animate:false})}
  render()
 }
 let pin,ring,countyLayer,Z,H,C,county,mi=5
@@ -156,7 +156,7 @@ function tractInfo(t,full){
  return '<div class=tract><div class=line><strong>Tract '+id.slice(5,9)+'.'+id.slice(9)+'</strong><a href="'+cdc+'" target="_blank">CDC PLACES ↗</a></div><div class=hrow>Adult cancer history <b>'+(a[0]?a[0]+'%':'—')+'</b></div><small>Modeled prevalence · 2023'+(a[0]?' · 95% CI '+a[1]+'%':'')+'<br>Non-skin cancer or melanoma</small>'+(full?'<p>Estimated share of adults who have had cancer. This is different from the number of new diagnoses per year.</p><small>Tract ID '+id+' · <a target="_blank" href="https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_'+id.slice(0,2)+'_tract_500k.zip">Census boundary ↗</a></small>':'')+'</div>'
 }
 function autoHealth(){
- let p=radius||map.getCenter(),f=locateCounty(p),s=++serial,h=H[f?.id]
+ let p=map.getCenter(),f=locateCounty(p),s=++serial,h=H[f?.id]
  $('mini').hidden=!h
  $('mobileHealth').textContent=h?h[0].split(',')[0]+' · '+(h[1]?fmt(+h[1][0]):'—')+' cases/yr · 2019–23 ↗':'Health data'
  if(h)$('mini').innerHTML='<div class=cap>'+(radius?'Pin':'Center')+' · County health ↗</div><strong>'+esc(h[0])+'</strong><b>'+(h[1]?fmt(+h[1][0]):'—')+'</b><small>New cases / year · 2019–23 average</small>'+titles.slice(1).map((v,i)=>'<div class=hrow>'+v+'<b>'+(h[i+2]?fmt(+h[i+2][0]):'—')+'</b></div>').join('')+'<hr style="margin:9px 0"><small>NCI / CDC · Independent datasets.<br>No causal link implied.</small>'
@@ -241,7 +241,7 @@ try{if(localStorage.getItem('atlasTheme')==='dark')theme()}catch{}
 function ringAt(p,zoom=true){
  hide();closeMenu();map.invalidateSize({pan:false})
  if(p){$('q').value='';$('state').value=''}if(pin)pin.remove();if(ring)ring.remove();pin=ring=null;radius=p?L.latLng(p):null
- if(p&&zoom)map.setView(p,12,{animate:false})
+ if(p&&zoom)map.setView(p,10,{animate:false})
  radius=null
 
  $('modes').innerHTML=[.5,1,3,5,10,25].map(v=>'<button class="'+(v===mi?'active':'')+'" onclick="mi='+v+';ringAt(radius||map.getCenter())">'+v+'</button>').join('')
@@ -253,7 +253,7 @@ function ringAt(p,zoom=true){
 async function findPlace(){
  let raw=$('q').value.trim()
  $('note').textContent=''
- if(!raw){if(radius)ringAt(radius);return apply()}
+ if(!raw)return apply(false)
  let p=Z[raw],xy=raw.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/)
  if(xy){p=xy.slice(1).map(Number);if(Math.abs(p[0])>90||Math.abs(p[1])>180){$('note').textContent='Latitude must be −90 to 90 and longitude −180 to 180.';return}}
  if(p){
@@ -293,7 +293,7 @@ async function boot(){
  D.forEach((d,i)=>{d.id=i;d.point=[d[4],d[3]==='AK'&&d[5]>0?d[5]-360:d[5]];d.year=+d[6].slice(0,4);d.search=norm([d[1],d[2],d[3],states[d[3]],d[2].split(',')[1]||'',d[3],d[2].split(' · ')[1]||'',d[3]].join(' '));d[7].forEach(r=>{r.key=norm(r[0]+' '+r[2]);if(d[0]!==2)names.add(r[0])})})
  for(let n of [...names].sort())$('names').append(new Option(n,n))
  $('layers').innerHTML=types.map((t,i)=>'<label><input type=checkbox id=on'+i+' checked onchange="apply(false)"><i class=dot style="background:'+colors[i]+'"></i>'+t+'<small id=n'+i+'></small></label>').join('')+'<small>Dark blue clusters combine layers.</small>'
- for(let id of ['sub','q']){$(id).onkeydown=e=>{if(e.key==='Enter')id==='q'?findPlace():apply(!radius)};$(id).oninput=()=>{if(id==='sub'||!$('q').value)apply(false)}}
+ for(let id of ['sub','q']){$(id).onkeydown=e=>{if(e.key==='Enter')id==='q'?findPlace():apply(false)};$(id).oninput=()=>{if(id==='sub')apply(false)}}
  $('state').onchange=()=>{if(radius)ringAt(null);$('q').value='';apply()};$('medium').onchange=()=>apply(false)
  map.on('resize',()=>{if(radius&&ring&&$('card').hidden)map.fitBounds(ring.getBounds(),{padding:[28,67],animate:false})});map.on('moveend',render);map.on('click',()=>{if(!$('card').hidden)hide()});resetAll()
 }
