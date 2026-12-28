@@ -1,0 +1,29 @@
+name: EnviroTrace preview
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'v5.template'
+      - 'build.py'
+      - 'test.py'
+      - '.github/workflows/preview.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python build.py
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python test.py
+      - run: cp EnviroTrace-v5.html EnviroTrace-v6-preview.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EnviroTrace-tested-preview
+          path: EnviroTrace-v6-preview.html
+          if-no-files-found: error
