@@ -15,6 +15,8 @@ with sync_playwright() as p:
  assert 'Your search area' in t.inner_text('#overview')
  t.click('#theme');t.select_option('#metric','0');t.wait_for_timeout(500);assert t.evaluate('shade.getLayers().length') > 0;t.screenshot(path='/tmp/d3.jpg')
  t.fill('#q','63125');t.press('#q','Enter');t.fill('#sub','benzene');t.locator('.result').first.click();t.wait_for_selector('#trinfo .tract');print(t.inner_text('#card')[:535]);t.screenshot(path='/tmp/c3.jpg')
+ t.select_option('#contextDistance','1');assert abs(t.evaluate('contextRing.getRadius()')-1609.344)<.01
+ t.select_option('#contextDistance','0');assert t.evaluate('contextRing===null')
  t.click('#card .green');t.fill('#vq','2023');print(t.inner_text('#vbody')[:120]);assert t.locator('body.dark').count()
  with t.expect_download() as dl: t.click('#csvBtn')
  with open(dl.value.path(),encoding='utf-8-sig') as f: rows=list(csv.DictReader(f))
