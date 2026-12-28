@@ -11,3 +11,7 @@ Next, collect feedback on finding a neighborhood, moving the pin, understanding 
 ## Next development checkpoint
 
 Source commit `17435bb8bd85dd244ed0cc835af91830ad0c0b25` updates v5.template with search guidance, coordinate range validation, live search status, focus outlines and mobile input/touch sizing. Existing generated v5 HTML is unchanged and remains the last tested build. No new build or browser regression tests were run; no deployment. Next: build locally, run test.py, verify mobile layout and invalid coordinate handling, profile load time, then produce a versioned HTML and handoff. Street address geocoding remains unsupported.
+
+## V7 location-first checkpoint
+
+Source commit f9aab5a adds category counts, regional cancer reference markers, and experimental Census address lookup. ZIP and coordinates remain local. Address lookup is unverified and city-only lookup may fail; no dispersion model or impact boundaries added. County markers use bounding-box centers, not patient locations. V6 workflow run 52400575304 passed; subsequent Pages configuration failed after browser tests passed. Public Pages hosting is approved; repository settings may require enabling GitHub Actions as source. V7 regression checks and artifact-first workflow committed; results pending. Next: verify tests, address lookup and mobile usability, improve city search and source-specific impact documentation. No claim of live deployment until verified.
