@@ -19,3 +19,6 @@ Source commit f9aab5a adds category counts, regional cancer reference markers, a
 V7 verification: run 52403835958 completed build and test.py successfully; artifact 18095727349 exists (21,750,526 bytes). Deployment not yet verified. Address/city geocoding and physical mobile testing remain unverified.
 
 Source-centered distance guide: commit adf0d515 adds optional dashed circular reference around selected records, hidden by default, with explicit unknown-impact wording. Regression checks added; new run pending. No modeled spread or documented footprint added.
+
+## V8 viewport checkpoint
+Source commits e396e0a and subsequent navigation refinements remove the default search circle, use visible map records for summary/export, enable regional health markers at zoom 8+, and retain optional source distance guides. Tests updated and V8 workflow triggered. Results pending; address/city lookup and live Pages deployment remain unverified. County reference points are approximate and no actual impact footprints are available in bundled data.
