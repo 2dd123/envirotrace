@@ -56,9 +56,10 @@ def main():
                 checkpoint(f"Verified {len(records)} visible source rows")
 
                 checkpoint("Pan to New York and return to St. Louis")
-                t.evaluate("map.setView([40.71,-74.0],10,{animate:false})")
+                # Do not return Leaflet’s large cyclic map object to Playwright.
+                t.evaluate("() => { map.setView([40.71,-74.0],10,{animate:false}); }")
                 assert t.evaluate("view.length > 0 && view.every(d=>map.getBounds().contains(d.point))")
-                t.evaluate("map.setView([38.64,-90.22],10,{animate:false})")
+                t.evaluate("() => { map.setView([38.64,-90.22],10,{animate:false}); }")
                 assert t.evaluate("view.length > 0 && view.every(d=>map.getBounds().contains(d.point))")
 
                 checkpoint("Theme and city-scale regional health markers")
