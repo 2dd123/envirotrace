@@ -20,3 +20,6 @@ python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 test.py
 ```
+
+## Development status
+See [the current checkpoint](STATUS.md) and [project instructions](AGENTS.md).
