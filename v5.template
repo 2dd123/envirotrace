@@ -60,7 +60,7 @@ const $=id=>document.getElementById(id),types=['Industrial reports','Air monitor
 const map=L.map('map',{zoomControl:false,minZoom:0,maxZoom:17,zoomSnap:.25,preferCanvas:true,zoomAnimation:true,maxBounds:[[-25,-215],[85,210]]})
 L.control.zoom({position:'topright'}).addTo(map)
 L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{minZoom:0,attribution:'USGS The National Map',maxNativeZoom:16,noWrap:false}).addTo(map)
-const marks=L.layerGroup().addTo(map),hide=()=>{if(outline)outline.remove();if(focusDot)focusDot.remove();$('card').hidden=true;if(countyLayer){countyLayer.remove();countyLayer=null}},closeMenu=()=>{$('side').classList.remove('show');$('mobile').textContent='Filters'}
+const marks=L.layerGroup().addTo(map),hide=()=>{if(outline)outline.remove();if(focusDot)focusDot.remove();if(contextRing){contextRing.remove();contextRing=null}$('card').hidden=true;if(countyLayer){countyLayer.remove();countyLayer=null}},closeMenu=()=>{$('side').classList.remove('show');$('mobile').textContent='Filters'}
 $('mobile').onclick=()=>{hide();$('mobile').textContent=$('side').classList.toggle('show')?'Map':'Filters'}
 function home(){if(D.length){resetAll();ringAt(null)}closeMenu();map.invalidateSize({pan:false});hide();map.fitBounds([[24,-125],[50,-66]])}
 function localView(){if(D.length){resetAll();return}closeMenu();map.invalidateSize({pan:false});hide();map.setView([38.64,-90.22],10)}
@@ -121,7 +121,7 @@ function locateCounty(pt){
 const tracts=TRACT_PACK,cache=new Map(),titles=['All cancer sites','Leukemia','Lung & bronchus','Liver & bile duct'],codes=['001','090','047','035']
 const nci=i=>'https://statecancerprofiles.cancer.gov/incidencerates/index.php?stateFIPS=00&areatype=county&cancer='+codes[i]+'&stage=999&race=00&sex=0&age=001&year=0&type=incd&sortVariableName=rate&sortOrder=desc&output=1'
 const cdc='https://data.cdc.gov/d/yjkw-uj5s',note3='Environmental and health records are independent. Proximity does not establish exposure or causation.'
-let selected,outline,focusDot,shade,curData,serial=0
+let selected,outline,focusDot,shade,curData,contextRing,serial=0
 map.createPane('healthPane').style.cssText='z-index:340;pointer-events:none'
 const purple=['#e1dbfa','#b6a3ee','#9776df','#7549cc','#49229f']
 function changeMap(){
@@ -175,12 +175,18 @@ async function drawArea(f,p){
  el.innerHTML=tractInfo(t,true)
  if(t)outline=L.polygon(t[2].map(r=>r.map(([x,y])=>[y,x])),{color:'#378cff',weight:2,dashArray:'5 4',interactive:false,fillOpacity:.09}).addTo(map)
 }
+function setContextDistance(value){
+ if(contextRing){contextRing.remove();contextRing=null}
+ const miles=Number(value)
+ if(!curData||!miles)return
+ contextRing=L.circle(curData.point,{radius:miles*1609.344,color:'#b97832',weight:2,dashArray:'6 5',fillOpacity:.035,interactive:false}).addTo(map)
+}
 function detail(d){
  closeMenu();hide();curData=d;let p=L.latLng(d.point),f=locateCounty(p)
  map.setView(p,Math.max(map.getZoom(),12),{animate:false})
  if(map.getSize().x>850)map.panBy([185,0],{animate:false})
  focusDot=L.circleMarker(p,{radius:12,weight:3,color:'#0ab799',fillOpacity:0,interactive:false}).addTo(map)
- panel(d[1],'<div class=hint>'+esc(d[2])+' · '+d[3]+'<br>'+d.point.map(x=>x.toFixed(5)).join(', ')+' · '+(d[0]===2?'Reported location':'Site location')+'</div><div class=cap>'+types[d[0]]+' · '+years(d)+'</div><div class=line><button class=green onclick="viewer()">View '+d.matches.length+' source row'+(d.matches.length===1?'':'s')+'</button><button onclick="ringAt(curData.point)">Center radius</button></div><div id=summary3></div><div class=cap>Health at this location</div><p class=hint>'+note3+'</p><div id=trinfo></div>'+mini(f,false)+'<button onclick="showHealth(L.latLng(curData.point))">Rates & boundaries →</button><div id=studies></div>')
+ panel(d[1],'<div class=hint>'+esc(d[2])+' · '+d[3]+'<br>'+d.point.map(x=>x.toFixed(5)).join(', ')+' · '+(d[0]===2?'Reported location':'Site location')+'</div><div class=cap>'+types[d[0]]+' · '+years(d)+'</div><div class=line><button class=green onclick="viewer()">View '+d.matches.length+' source row'+(d.matches.length===1?'':'s')+'</button><button onclick="ringAt(curData.point)">Center radius</button></div><div id=summary3></div><div class=box><strong>Explore distance from this location</strong><p class=hint>Potential affected area: not established by the bundled record. Optional circular distance guide only; not a spread estimate or safety boundary.</p><select id=contextDistance aria-label="Distance guide around reporting location" onchange="setContextDistance(this.value)"><option value=0>Hide distance guide</option><option value=.25>¼ mile</option><option value=.5>½ mile</option><option value=1>1 mile</option><option value=3>3 miles</option><option value=5>5 miles</option></select></div><div class=cap>Health at this location</div><p class=hint>'+note3+'</p><div id=trinfo></div>'+mini(f,false)+'<button onclick="showHealth(L.latLng(curData.point))">Rates & boundaries →</button><div id=studies></div>')
  summary3view(d);drawArea(f,p)
 }
 function link3(d,r){return src[d[0]].replace('2024',r.at(-1))+(d[0]===2?r[1]:'')}
