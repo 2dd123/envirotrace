@@ -1,33 +1,11 @@
-# EnviroTrace
-Explore U.S. environmental records and independent health statistics in a browser.
+# EnviroTrace V8
+Explore historical US environmental records and independent regional health statistics.
 
-## Run locally
-Run `python3 build.py` in the project directory. Open `EnviroTrace-v5.html` in a modern browser. The map tiles and source links require internet access. The records are bundled snapshots. Edit `v5.template` to change the interface. The packed files multi, extra and tracts contain the data used by the build. The license file covers Leaflet.
+## Use
+Search a ZIP or coordinates to navigate; online Census address lookup is experimental and city-only matching may fail. Pan or zoom to update visible records automatically. No search radius is required. At city zoom and closer, purple county reference markers show regional cancer statistics, not patient locations. Select a source to see metadata, original records and an optional circular distance guide (not a spread estimate). No affected-area footprint is inferred from missing data. Export visible environmental records as CSV.
 
-## Explore
-Start with a ZIP or coordinates, or try an online Census address lookup. City-only matching is not guaranteed. The overview counts matching reporting locations by category. Purple health markers represent approximate county reference points inside the search circle, not patients. Affected areas are unknown unless documented by the original source.
+## Data and interpretation
+EPA TRI and AQS snapshots 2022–24, selected NOAA incidents, NCI/CDC county incidence 2019–23, CDC PLACES modeled tract prevalence 2023. Proximity does not establish exposure or causation; missing records do not establish safety. Health periods remain fixed. Map tiles and online address lookup require internet.
 
-## Advanced exploration
-Click the map to set a pin. Choose a distance and filter by year, layer or substance. **Export radius CSV** includes one row per matching environmental record across the entire search circle. Each row gives a distance in miles and a source link. Open an individual site to inspect and export more fields. Multiple records can refer to the same site or measurement.
-
-## Interpret the map
-EPA TRI annual releases, EPA AQS monitor statistics and NOAA incident reports describe different phenomena. An incident can be a potential threat. Search circles measure proximity only. Missing records do not establish safety.
-
-The health layer uses NCI and CDC county or independent city incidence for 2019–23. CDC PLACES gives modeled adult prevalence for 2023 by census tract. Health periods stay fixed when environmental dates change. Neither dataset locates patients or establishes individual exposure or causation. See Sources in the map for dataset links and limitations.
-
-## Test on Linux
-Run these commands after building the HTML.
-
-```sh
-python3 -m pip install playwright
-python3 -m playwright install chromium
-python3 test.py
-```
-
-## Hosted preview
-Public GitHub Pages hosting is approved. Enable GitHub Actions as the Pages source in repository settings. The workflow builds and tests the app and saves a versioned preview artifact before attempting deployment.
-
-## Development status
-See [the current checkpoint](STATUS.md) and [project instructions](AGENTS.md).
-
-Selecting a reporting location offers an optional source-centered distance guide (¼–5 miles). This is a user-selected geographic reference, not an estimated affected area. No guide is shown by default.
+## Build and test
+Run `python3 build.py` then open EnviroTrace-v5.html (internal build filename). Edit v5.template. Run `python3 -m pip install playwright`, `python3 -m playwright install chromium`, then `python3 test.py`. GitHub Actions builds a versioned V8 preview and attempts Pages deployment after tests. See STATUS.md and AGENTS.md.
