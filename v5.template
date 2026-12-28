@@ -37,7 +37,7 @@ header .green,.green,#bar button,.modes button.active{background:var(--accent);c
 <main><aside id=side><div class=line><strong>Explore a location</strong><button id=reset onclick="resetAll()">Reset all</button></div><br>
 <input id=q type=search aria-label="Search places" placeholder="Address, city, ZIP or coordinates">
 <div class=line style="margin-top:8px"><select id=state aria-label=State><option value="">All states & territories</option></select><button class=green onclick="findPlace()">Find</button></div>
-<p class=hint>ZIP and coordinates work locally. Address and city searches use the US Census geocoder. For a city, include the state. Your search is sent only when you press Find.</p><div id=note class=hint role=status aria-live=polite></div><div id=overview class=box aria-live=polite></div><div id=pinbox><div class=line><b id=spot>Search distance</b><button id=clear onclick="ringAt(radius?null:map.getCenter())">Set pin</button></div><div class=modes id=modes></div><small id=coords></small><small>Distance from pin is a geographic filter, not an exposure estimate. Missing records do not establish safety.</small><button id=areaCSV hidden style="margin-top:9px;width:100%" onclick="downloadArea()"></button></div>
+<p class=hint>ZIP and coordinates work locally. Address and city searches use the US Census geocoder. For a city, include the state. Your search is sent only when you press Find.</p><div id=note class=hint role=status aria-live=polite></div><div id=overview class=box aria-live=polite></div><div id=pinbox><p class=hint>Pan or zoom to explore. Results follow the visible map.</p><div hidden><b id=spot></b><button id=clear></button><div id=modes></div><small id=coords></small></div><button id=areaCSV hidden style="margin-top:9px;width:100%" onclick="downloadArea()"></button></div>
 <select id=metric aria-label="Cancer incidence map" onchange="changeMap()"><option value="-1">Community health pins · Off</option><option value="0">All cancers · county rate pins</option><option value="1">Leukemia · rate</option><option value="2">Lung & bronchus · rate</option><option value="3">Liver & bile duct · rate</option></select><button id=health onclick="showHealth()">County cancer data <span>2019–23 ↗</span></button>
 <div class=cap>Map layers</div><div id=layers></div>
 <div class=cap>Substance or CAS number</div><input type=search id=sub list=names placeholder="Try benzene or ozone" aria-label=Substance><datalist id=names></datalist>
@@ -46,11 +46,11 @@ header .green,.green,#bar button,.modes button.active{background:var(--accent);c
 <section id=surface><div id=map></div><button id=mobileHealth onclick="showHealth()">County health</button><div id=counter class=float>Loading records…</div>
 <div id=bar class="float line"><strong>Years</strong><input type=number aria-label="From year" id=start min=1957 max=2026 value=1957>–<input type=number aria-label="To year" id=end min=1957 max=2026 value=2026><button onclick="apply()">Apply</button><button onclick="localView()">St. Louis</button></div>
 <div id=legend class=float hidden></div><div id=card class=float hidden></div><button id=mini class=float hidden onclick="showHealth()"></button></section></main>
-<dialog onkeydown="if(event.key==='Escape')this.close()" id=viewerBox><button class=x onclick="viewerBox.close()">Close</button><h2 id=vname></h2><div id=vcount aria-live=polite></div><button id=csvBtn class=green style="margin:10px 0" onclick="saveRows()">Download CSV</button><input type=search id=vq placeholder="Filter rows by year, substance or ID" oninput="filterTable()"><div class=scroll><table><thead id=vhead></thead><tbody id=vbody></tbody></table></div><p class=hint>Selected source fields in the current filters. Annual totals include release routes beyond air and water. Different monitor standards may reuse measurements. Open a source to check the original file.</p></dialog><dialog id=sources><button class=x onclick="sources.close()">Close</button><h2>Sources & coverage</h2><p>Health and environmental records have no person-level link. The ring is a distance filter. <a href="https://data.cdc.gov/d/yjkw-uj5s" target="_blank">CDC PLACES 2025 release</a> shows modeled 2023 adult cancer history in census tracts using <a href="https://www2.census.gov/geo/tiger/GENZ2023/shp/" target="_blank">2023 cartographic boundaries</a>. Purple pins show county cancer incidence per 100,000 per year at approximate county bounding-box centers within the search distance. They are not patient locations. Health periods stay fixed. No patient locations are shown.</p><p>Each marker represents a reporting facility, monitor site or NOAA incident. Numbers on circles count nearby markers. Layer totals follow filters across the US. The side list follows the current view.</p>
+<dialog onkeydown="if(event.key==='Escape')this.close()" id=viewerBox><button class=x onclick="viewerBox.close()">Close</button><h2 id=vname></h2><div id=vcount aria-live=polite></div><button id=csvBtn class=green style="margin:10px 0" onclick="saveRows()">Download CSV</button><input type=search id=vq placeholder="Filter rows by year, substance or ID" oninput="filterTable()"><div class=scroll><table><thead id=vhead></thead><tbody id=vbody></tbody></table></div><p class=hint>Selected source fields in the current filters. Annual totals include release routes beyond air and water. Different monitor standards may reuse measurements. Open a source to check the original file.</p></dialog><dialog id=sources><button class=x onclick="sources.close()">Close</button><h2>Sources & coverage</h2><p>Health and environmental records have no person-level link. The visible map determines the displayed records. Optional source-centered circles are distance guides only. <a href="https://data.cdc.gov/d/yjkw-uj5s" target="_blank">CDC PLACES 2025 release</a> shows modeled 2023 adult cancer history in census tracts using <a href="https://www2.census.gov/geo/tiger/GENZ2023/shp/" target="_blank">2023 cartographic boundaries</a>. Purple pins show county cancer incidence per 100,000 per year at approximate county bounding-box centers within the visible map. They are not patient locations. Health periods stay fixed. No patient locations are shown.</p><p>Each marker represents a reporting facility, monitor site or NOAA incident. Numbers on circles count nearby markers. Layer totals follow filters across the US. The side list follows the current view.</p>
 <p><a href="https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present" target="_blank">EPA TRI • 2022–24</a> — Annual facility reports, including zero on-site totals. Search the original CSV by document control number. Air combines stack and fugitive releases. Amounts retain original units.</p>
 <p><a href="https://aqs.epa.gov/aqsweb/airdata/download_files.html" target="_blank">EPA AirData • 2022–24</a> — Selected annual monitor statistics for PM2.5, ozone, SO₂, NO₂, CO and benzene where available. Includes completeness flag Y and omits “Events Excluded” rows. Compare only matching measures and units. These are historical statistics, not live AQI.</p>
 <p><a href="https://incidentnews.noaa.gov/raw/index" target="_blank">NOAA IncidentNews</a> — Selected historical responses matched by US place labels and coordinate ranges. Offshore locations may appear. Dates are file opening dates. Many incidents lack a chemical name. No complete spill inventory is implied.</p>
-<p><a href="https://statecancerprofiles.cancer.gov/incidencerates/" target="_blank">NCI / CDC State Cancer Profiles</a> · 2019–23 annual averages and age-adjusted rates. <a target="_blank" href="https://statecancerprofiles.cancer.gov/help/data-use.html">Use only for statistical reporting and analysis. Never identify individuals.</a> <a target="_blank" href="https://github.com/plotly/datasets/blob/master/geojson-counties-fips.json">Generalized county boundaries</a> can differ near edges and changed jurisdictions. <a target="_blank" href="https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_zcta_national.zip">Census ZIP areas</a> use a representative point. Drag it to your street.</p>
+<p><a href="https://statecancerprofiles.cancer.gov/incidencerates/" target="_blank">NCI / CDC State Cancer Profiles</a> · 2019–23 annual averages and age-adjusted rates. <a target="_blank" href="https://statecancerprofiles.cancer.gov/help/data-use.html">Use only for statistical reporting and analysis. Never identify individuals.</a> <a target="_blank" href="https://github.com/plotly/datasets/blob/master/geojson-counties-fips.json">Generalized county boundaries</a> can differ near edges and changed jurisdictions. <a target="_blank" href="https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_zcta_national.zip">Census ZIP areas</a> use a representative point. Use the map to explore nearby locations.</p>
 <p>Facilities and monitors use the latest available position per ID across years. Chemical notes cover selected substances only. NOAA spans selected dates, EPA layers cover 2022–24. No dump site inventory or personal exposure estimates.</p><p>Address lookup uses the US Census geocoder when available; ZIP and coordinates work locally. Filtering a substance hides records without matching labels. Map points do not establish exposure, spread or personal health risk. Missing records do not indicate safety.</p>
 <p>Street detail requires an internet connection. Tile requests reveal the map area to USGS. ZIP and coordinate searches run locally; address searches send the entered text to the US Census geocoder. <a href="https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json" target="_blank">Generalized state outlines</a>.</p>
 <details><summary>Leaflet license</summary><small>LICENSE_TEXT</small></details></dialog>
@@ -81,7 +81,7 @@ function render(){
  $('counter').innerHTML='<b>'+fmt(view.length)+'</b> locations & events<br><small>'+fmt(F.length)+(radius?' within '+mi+' mi':' matching nationwide')+'</small>'
  $('badge').textContent=fmt(view.length)+' results'
  view.sort((a,b)=>map.distance(a.point,radius||map.getCenter())-map.distance(b.point,radius||map.getCenter()))
- listing();autoHealth();changeMap()
+ listing();autoHealth();changeMap();$('overview').innerHTML='<strong>Visible map records</strong>'+types.map((t,i)=>'<div class=hrow>'+t+'<b>'+fmt(view.filter(d=>d[0]===i).length)+'</b></div>').join('')+'<small>Historical reporting locations, not a risk score.</small>';$('areaCSV').hidden=false;$('areaCSV').disabled=!view.length;$('areaCSV').textContent='Export visible records CSV · '+fmt(view.length)
 }
 function years(d){return d[0]===2?d[6]:[...new Set(d.matches.map(r=>r.at(-1)))].join(', ')}
 function rows(a){return a.map(d=>'<button class=result onclick="detail(D['+d.id+'])"><i class=dot style="background:'+colors[d[0]]+'"></i><span>'+esc(d[1])+'<small>'+d[3]+' · '+years(d)+' · '+types[d[0]]+(radius?' · '+(map.distance(radius,d.point)/1609.344).toFixed(2)+' mi':'')+'</small></span></button>').join('')}
@@ -130,9 +130,9 @@ function changeMap(){
  $('legend').hidden=i<0
  if(i<0)return
  shade=L.layerGroup().addTo(map)
- $('legend').innerHTML='<b>'+titles[i]+' · regional statistics</b><br><small>2019–23 · age-adjusted rate per 100,000/year. Pins represent county reference points, not patients.</small>'
- if(!radius)return
- for(const f of C){let h=H[f.id],v=h?.[i+1];if(!v)continue;let p=L.latLng((f.box[1]+f.box[3])/2,(f.box[0]+f.box[2])/2);if(map.distance(radius,p)>mi*1609.344)continue;L.circleMarker(p,{radius:9,color:'#fff',weight:2,fillColor:'#8067ad',fillOpacity:1}).bindTooltip(esc(h[0])+' · '+esc(v[1])).on('click',()=>panel('Community health',mini(f,true)+'<p>'+note3+'</p>')).addTo(shade)}
+ $('legend').innerHTML='<b>'+titles[i]+' · regional statistics</b><br><small>2019–23 · age-adjusted rate per 100,000/year. Pins represent county reference points, not patients. Zoom to city level to see them.</small>'
+ if(map.getZoom()<8)return
+ for(const f of C){let h=H[f.id],v=h?.[i+1];if(!v)continue;let p=L.latLng((f.box[1]+f.box[3])/2,(f.box[0]+f.box[2])/2);if(!map.getBounds().contains(p))continue;L.circleMarker(p,{radius:9,color:'#fff',weight:2,fillColor:'#8067ad',fillOpacity:1}).bindTooltip(esc(h[0])+' · '+esc(v[1])).on('click',()=>panel('Community health',mini(f,true)+'<p>'+note3+'</p>')).addTo(shade)}
 
 }
 async function lookup(f,p){
@@ -186,7 +186,7 @@ function detail(d){
  map.setView(p,Math.max(map.getZoom(),12),{animate:false})
  if(map.getSize().x>850)map.panBy([185,0],{animate:false})
  focusDot=L.circleMarker(p,{radius:12,weight:3,color:'#0ab799',fillOpacity:0,interactive:false}).addTo(map)
- panel(d[1],'<div class=hint>'+esc(d[2])+' · '+d[3]+'<br>'+d.point.map(x=>x.toFixed(5)).join(', ')+' · '+(d[0]===2?'Reported location':'Site location')+'</div><div class=cap>'+types[d[0]]+' · '+years(d)+'</div><div class=line><button class=green onclick="viewer()">View '+d.matches.length+' source row'+(d.matches.length===1?'':'s')+'</button><button onclick="ringAt(curData.point)">Center radius</button></div><div id=summary3></div><div class=box><strong>Explore distance from this location</strong><p class=hint>Potential affected area: not established by the bundled record. Optional circular distance guide only; not a spread estimate or safety boundary.</p><select id=contextDistance aria-label="Distance guide around reporting location" onchange="setContextDistance(this.value)"><option value=0>Hide distance guide</option><option value=.25>¼ mile</option><option value=.5>½ mile</option><option value=1>1 mile</option><option value=3>3 miles</option><option value=5>5 miles</option></select></div><div class=cap>Health at this location</div><p class=hint>'+note3+'</p><div id=trinfo></div>'+mini(f,false)+'<button onclick="showHealth(L.latLng(curData.point))">Rates & boundaries →</button><div id=studies></div>')
+ panel(d[1],'<div class=hint>'+esc(d[2])+' · '+d[3]+'<br>'+d.point.map(x=>x.toFixed(5)).join(', ')+' · '+(d[0]===2?'Reported location':'Site location')+'</div><div class=cap>'+types[d[0]]+' · '+years(d)+'</div><div class=line><button class=green onclick="viewer()">View '+d.matches.length+' source row'+(d.matches.length===1?'':'s')+'</button><button onclick="ringAt(curData.point)">Explore this location</button></div><div id=summary3></div><div class=box><strong>Explore distance from this location</strong><p class=hint>Potential affected area: not established by the bundled record. Optional circular distance guide only; not a spread estimate or safety boundary.</p><select id=contextDistance aria-label="Distance guide around reporting location" onchange="setContextDistance(this.value)"><option value=0>Hide distance guide</option><option value=.25>¼ mile</option><option value=.5>½ mile</option><option value=1>1 mile</option><option value=3>3 miles</option><option value=5>5 miles</option></select></div><div class=cap>Health at this location</div><p class=hint>'+note3+'</p><div id=trinfo></div>'+mini(f,false)+'<button onclick="showHealth(L.latLng(curData.point))">Rates & boundaries →</button><div id=studies></div>')
  summary3view(d);drawArea(f,p)
 }
 function link3(d,r){return src[d[0]].replace('2024',r.at(-1))+(d[0]===2?r[1]:'')}
@@ -203,13 +203,12 @@ function viewer(){
 }
 let exportRows=[]
 function downloadArea(){
- if(!radius||!F.length)return
- const data=[['Site or event','Layer','Reported location','Latitude','Longitude','Distance (mi)','Radius (mi)','Year or opened date','Chemical, parameter or threat','Source']]
- for(const d of F){
-   const distance=(map.distance(radius,d.point)/1609.344).toFixed(3)
-   for(const r of d.matches)data.push([d[1],types[d[0]],d[2],...d.point,distance,mi,d[0]===2?d[6]:r.at(-1),r[0],link3(d,r)])
+ if(!view.length)return
+ const data=[['Site or event','Layer','Reported location','Latitude','Longitude','Year or opened date','Chemical, parameter or threat','Source']]
+ for(const d of view){
+   for(const r of d.matches)data.push([d[1],types[d[0]],d[2],...d.point,d[0]===2?d[6]:r.at(-1),r[0],link3(d,r)])
  }
- saveRows(data,'radius-'+mi+'mi')
+ saveRows(data,'visible-map')
 }
 function saveRows(data=exportRows,name=curData[1]){
  const quote=x=>{
@@ -242,12 +241,9 @@ try{if(localStorage.getItem('atlasTheme')==='dark')theme()}catch{}
 function ringAt(p,zoom=true){
  hide();closeMenu();map.invalidateSize({pan:false})
  if(p){$('q').value='';$('state').value=''}if(pin)pin.remove();if(ring)ring.remove();pin=ring=null;radius=p?L.latLng(p):null
- if(radius){
- ring=L.circle(radius,{radius:mi*1609.344,weight:2,color:'#008979',fillColor:'#00aa96',fillOpacity:.105,interactive:false}).addTo(map)
- pin=L.marker(radius,{draggable:true,icon:L.divIcon({className:'pin',iconSize:[20,20]}),title:'Drag to move your search'}).addTo(map)
- pin.on('click',()=>showHealth());pin.on('dragend',()=>ringAt(pin.getLatLng(),false))
- if(zoom)map.fitBounds(ring.getBounds(),{padding:[28,67],animate:false})
- }
+ if(p&&zoom)map.setView(p,12,{animate:false})
+ radius=null
+
  $('modes').innerHTML=[.5,1,3,5,10,25].map(v=>'<button class="'+(v===mi?'active':'')+'" onclick="mi='+v+';ringAt(radius||map.getCenter())">'+v+'</button>').join('')
  $('clear').textContent=radius?'Clear':'Set pin'
  $('spot').textContent=radius?mi+' mi radius':'Search distance'
@@ -282,7 +278,7 @@ function science(name){
  let k=name.toLowerCase().split(' (')[0]
  return refs[k]?'<div class=box><strong>Health evidence · '+esc(k)+'</strong><p>'+refs[k]+' A nearby record does not establish exposure or explain local cases.</p><a target="_blank" href="https://www.cancer.gov/about-cancer/causes-prevention/risk/substances/'+k.replaceAll(' ','-')+'">National Cancer Institute ↗</a></div>':''
 }
-function resetAll(){$('metric').value='-1';changeMap();
+function resetAll(){$('metric').value='0';changeMap();
  for(let id of ['state','q','sub','medium'])$(id).value=''
  $('note').textContent='';$('start').value=1957;$('end').value=2026;types.forEach((_,i)=>$('on'+i).checked=true);mi=5;ringAt([38.64,-90.22])
 }
@@ -299,7 +295,7 @@ async function boot(){
  $('layers').innerHTML=types.map((t,i)=>'<label><input type=checkbox id=on'+i+' checked onchange="apply(false)"><i class=dot style="background:'+colors[i]+'"></i>'+t+'<small id=n'+i+'></small></label>').join('')+'<small>Dark blue clusters combine layers.</small>'
  for(let id of ['sub','q']){$(id).onkeydown=e=>{if(e.key==='Enter')id==='q'?findPlace():apply(!radius)};$(id).oninput=()=>{if(id==='sub'||!$('q').value)apply(false)}}
  $('state').onchange=()=>{if(radius)ringAt(null);$('q').value='';apply()};$('medium').onchange=()=>apply(false)
- map.on('resize',()=>{if(radius&&ring&&$('card').hidden)map.fitBounds(ring.getBounds(),{padding:[28,67],animate:false})});map.on('moveend',render);map.on('click',e=>{if(!$('card').hidden)return hide();$('q').value='';$('state').value='';$('note').textContent='';ringAt(e.latlng,false)});resetAll()
+ map.on('resize',()=>{if(radius&&ring&&$('card').hidden)map.fitBounds(ring.getBounds(),{padding:[28,67],animate:false})});map.on('moveend',render);map.on('click',()=>{if(!$('card').hidden)hide()});resetAll()
 }
 boot().catch(e=>{$('counter').textContent='Open this file in a current browser. '+e;console.error(e)})
 </script><style>.leaflet-tooltip.num{border:0;background:none;box-shadow:none;color:white;font:bold 12px Arial;padding:0;pointer-events:none}</style></html>
