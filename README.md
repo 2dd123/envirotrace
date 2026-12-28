@@ -29,3 +29,5 @@ Public GitHub Pages hosting is approved. Enable GitHub Actions as the Pages sour
 
 ## Development status
 See [the current checkpoint](STATUS.md) and [project instructions](AGENTS.md).
+
+Selecting a reporting location offers an optional source-centered distance guide (¼–5 miles). This is a user-selected geographic reference, not an estimated affected area. No guide is shown by default.
