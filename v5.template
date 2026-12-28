@@ -1,0 +1,286 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EnviroTrace • United States</title>
+<style>LEAFCSS
+*{box-sizing:border-box}body{margin:0;color:#183a40;font:14px Arial,sans-serif;--ink:#103e42;--teal:#00796c}body,main{height:100dvh;overflow:hidden}header,.line,button,label{display:flex;align-items:center;gap:10px}header{height:66px;padding:0 24px;border-bottom:1px solid #dae3df}header b{font-size:23px;letter-spacing:-1px}header small{border-left:1px solid #cdd7d4;padding:5px 15px}small,.soft{color:#5d7477;font-size:12px;line-height:1.5}button,input,select{font:inherit;color:inherit;border:1px solid #d5dfdf;border-radius:9px;background:white;padding:10px;min-width:0}button,select,label,input[type=checkbox]{cursor:pointer}button{justify-content:center;font-weight:600}button:hover,.result:hover{background:#edf8f5}a{color:#00756a}main{height:calc(100dvh - 66px);display:flex}aside{width:338px;flex:none;padding:20px;overflow:auto;box-shadow:3px 0 14px #19353317;z-index:500}#surface{position:relative;flex:1}#map{position:absolute;inset:0;background:#dcebec}#map .leaflet-tile-pane{filter:grayscale(.82) brightness(1.05) contrast(.86);opacity:.85}.line{justify-content:space-between}.cap{font-size:11px;text-transform:uppercase;font-weight:bold;letter-spacing:1.4px;color:#536f73;margin:19px 0 10px}#q,#sub{width:100%;padding:12px;background:#f6f9f8}select{width:100%}label{padding:8px 0;font-weight:600}label small{margin-left:auto}input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px;margin:0}.dot{display:inline-block;height:10px;width:10px;border-radius:50%;flex:none}hr{border:0;border-top:1px solid #dfebea;margin:16px 0}.result{width:100%;text-align:left;justify-content:flex-start;border:none;border-bottom:1px solid #edf1ef;border-radius:0;padding:12px 2px;line-height:1.4}.result small{display:block;font-weight:400}.float{position:absolute;z-index:450;box-shadow:0 3px 18px #17353525;background:white;border-radius:12px;padding:12px 17px}#counter{top:18px;left:18px}#counter b{font-size:20px}#bar{bottom:30px;left:50%;transform:translateX(-50%);width:min(480px,94%)}#bar input{width:80px;padding:7px}#bar button,.green{background:var(--ink);color:white;border:0}#bar button:hover,.green:hover{background:#006d61}#card{right:16px;top:16px;width:min(390px,95%);max-height:calc(100% - 36px);overflow:auto;z-index:600;padding:20px}h2{letter-spacing:-.6px;margin:12px 0 6px;font-size:22px}p{line-height:1.55}.box{padding:12px;background:#eff6f4;border-radius:10px;line-height:1.6;margin:12px 0;overflow-wrap:anywhere}.box b{font-size:16px}.leaflet-control-zoom{margin:18px!important}dialog{width:min(580px,96%);border:0;padding:26px;color:inherit;border-radius:16px;max-height:85dvh}dialog::backdrop{background:#0d282d70}.x{float:right;padding:6px 10px}#mobile{display:none}summary{cursor:pointer}#reset{color:var(--teal);border:none;padding:4px}#badge{font-weight:normal;font-size:12px}.leaflet-control-attribution{font-size:10px!important}
+@media(max-width:750px){header small{display:none}header{padding:0 10px;height:58px;gap:5px}header b{font-size:18px}header button{font-size:12px;padding:8px}main{height:calc(100dvh - 58px)}#mobile{display:flex}aside{position:absolute;background:white;inset:58px 0 0;width:100%;display:none}aside.show{display:block}#bar{font-size:12px;padding:10px;gap:4px}#bar input{width:65px}#card{right:2.5%}#counter{left:9px;top:12px;padding:9px}.leaflet-control-zoom{margin:10px!important}}
+</style>
+<style>
+:root{--edge:#dce4e7}body{font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#172d40;--ink:#123441;--teal:#007966}
+header{background:#102939;color:white;height:62px;border:0;padding:0 20px}header small{color:#a8c3cc;border-color:#45606b}header button,header .green{background:#ffffff0d;color:white;border:1px solid #ffffff26;font-size:13px}header button:hover{background:#274957}
+main{height:calc(100dvh - 62px)}aside{width:352px;padding:18px 20px;border-right:1px solid #d8e3e6;scrollbar-width:thin}#map .leaflet-tile-pane{filter:grayscale(.93) contrast(.77) brightness(1.12);opacity:.84}
+#map{background:#e3ecef}.float{border:1px solid #10293911;box-shadow:0 3px 16px #15354720}#counter{font-size:12px;line-height:1.5;pointer-events:none}#counter b{font-size:18px}#bar{width:auto;white-space:nowrap;gap:8px;padding:9px 13px;bottom:26px;font-size:13px}#bar input{width:73px}input,select,button{padding:9px;font-size:13px}#q,#sub{background:white;padding:11px}#mobile{color:white}#results .result{padding:13px 2px;text-align:left;font-size:13px}.result .dot{height:8px;width:8px}.result small{margin-top:4px}.cap{margin:16px 0 8px;font-size:10px;letter-spacing:1.5px;color:#5b7180}
+label{font-size:13px;padding:7px 0}label small{font-variant-numeric:tabular-nums}#pinbox{border:1px solid #cce5de;background:#f0f9f6;padding:12px;border-radius:12px;margin:14px 0}#pinbox small{display:block;margin-top:6px}#pinbox button{padding:7px 10px}.modes{display:flex;gap:5px;margin-top:12px}.modes button{flex:1;border:0;background:#ffffffab;font-size:12px;padding:8px 1px}.modes button.active{background:#007968;color:white}#health{background:white;color:#274492;border:1px solid #ccd7ee;margin:10px 0 0;width:100%;justify-content:space-between;padding:11px 12px;text-align:left}#health:hover{background:#f4f6ff}#health span{font-weight:400;font-size:12px}
+details>summary{font-weight:600;font-size:13px;padding:10px 0;color:#355663}.box{background:#f2f6f7}.stat{display:flex;justify-content:space-between;padding:13px 0;border-top:1px solid var(--edge);line-height:1.6}.stat b{font-size:19px}.pin{width:20px;height:20px;background:#142f45;border:3px solid white;border-radius:100%;box-shadow:0 0 0 5px #183c5726,0 1px 8px #152c4244}.pin:after{content:'';display:block;background:white;width:4px;height:4px;border-radius:100%;margin:5px}
+#card{padding:20px 22px}#card small{font-size:12px}#card h2{padding-right:42px}#card a{font-weight:500}#map .leaflet-control-zoom{border:0;box-shadow:0 2px 12px #1c32452b;border-radius:10px;overflow:hidden}#map .leaflet-control-zoom a{width:36px;height:37px;line-height:36px;color:#233f4d}
+#mobileHealth{display:none}#map .leaflet-tooltip.num{font-size:11px}#spot{font-size:15px}.hint{font-size:12px;color:#526c77;line-height:1.5;margin:7px 0}#note{color:#a33d25}
+@media(max-width:750px){header{height:54px;padding:0 9px}main{height:calc(100dvh - 54px)}aside{inset:54px 0 0;width:100%}#bar{padding:7px;width:96%;justify-content:center;gap:5px}#bar input{width:64px}#bar button{padding:9px 6px}header button,header .green{font-size:12px;padding:8px}#counter{top:10px}#mobileHealth{display:block;position:absolute;bottom:87px;left:12px;z-index:440;box-shadow:0 2px 8px #1233}#card{top:8px;max-height:calc(100% - 16px)}header svg{width:25px}}
+</style>
+<style>
+body{--surface:#fff;--line:#dbe4ea;--text:#152d42;--muted:#51697b;--low:#f2f6f8;--link:#147770;--violet:#6654c7;--soft:#f3f2ff;--accent:#00786a;--sea:#ebf8f5;--shadow:0 6px 26px #0a233920;color:var(--text);background:var(--low);font-family:Inter,system-ui,sans-serif;font-size:13px}
+body.dark{color-scheme:dark;--surface:#11202c;--line:#2b3e4e;--text:#e6eff6;--muted:#adc0d1;--low:#1b2d3e;--link:#74e5ce;--violet:#c2adff;--soft:#26293f;--accent:#10816f;--sea:#103431;--shadow:0 8px 36px #020b1470}
+header{background:var(--surface);color:var(--text);border-bottom:1px solid var(--line);box-shadow:0 1px 8px #0c223009;position:relative;z-index:750}
+header small,small,.soft,.hint,.cap,#health span,summary{color:var(--muted)}header small{border-color:var(--line)}a,#reset{color:var(--link)}.cap{letter-spacing:1.3px;font-weight:700}
+aside,dialog,.float,button,input,select,#sub,#q,#health,header button,.modes button,#map .leaflet-control-zoom a,.leaflet-tooltip:not(.num){background:var(--surface);color:var(--text);border-color:var(--line)}
+header .green,.green,#bar button,.modes button.active{background:var(--accent);color:white}
+#map .leaflet-tile-pane{filter:grayscale(.8) brightness(1.08) contrast(.85);opacity:.86}
+.dark #map{background:#121e2a}.dark #map .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(1.25) contrast(.72) sepia(.38) hue-rotate(157deg) saturate(1.8);opacity:.81}
+.dark #map .leaflet-control-attribution{background:#11202ce0;color:#ddd}.dark #map .leaflet-control-attribution a{color:#98d9f0}
+.float,dialog{box-shadow:var(--shadow);border-radius:15px}button{transition:background .15s,transform .15s}button:active{transform:scale(.97)}button:hover,header button:hover,.result:hover,#health:hover,.box{background:var(--low)}.green:hover,#bar button:hover{background:#096457}#pinbox{background:var(--sea);border-color:var(--line)}hr,.result,.stat{border-color:var(--line)}
+.hrow{display:flex;justify-content:space-between;align-items:center;margin:6px 0;gap:6px;font-size:12px}.hrow b{font-size:15px;font-variant-numeric:tabular-nums}.hrow a{color:var(--text);text-decoration:none}.hrow a:hover{text-decoration:underline}.tract,.county{border:1px solid var(--line);padding:12px;border-radius:12px;margin:9px 0}.county{background:var(--soft)}.county b,.county a:last-child{color:var(--violet)}.tract{background:var(--low)}.tract a,.county a{font-size:12px}#autoh{margin-top:12px}#autoh .cap{margin:12px 0 4px}
+#health{color:var(--violet)}#metric{margin-top:7px;color:var(--violet);font-weight:600}#legend{bottom:87px;left:14px;padding:12px;font-size:12px}.scale{display:flex;margin:6px 0}.scale span{flex:1;font-size:10px;padding:4px 2px 0;text-align:center}#viewerBox{width:min(1150px,96vw)}.scroll{overflow:auto;max-height:50vh;margin-top:12px}table{width:100%;font-size:12px;border-spacing:0;text-align:left}th,td{padding:12px;border-bottom:1px solid var(--line);min-width:82px}th{position:sticky;top:0;background:var(--low);white-space:nowrap}td a{white-space:nowrap}tr:hover{background:var(--low)}#vcount{margin:10px 0}#vq{width:100%}#card h2{font-size:20px}#card .cap{margin-top:13px}
+#coords{font-variant-numeric:tabular-nums}.dark .pin{background:#15bcac}.dark #note{color:#ffc789}
+#mini{position:absolute;right:18px;top:112px;width:246px;z-index:430;text-align:left;padding:15px;display:block;font-weight:400;line-height:1.45}
+#mini b{font-size:20px;display:block;letter-spacing:-.5px}#mini strong{display:block;margin-bottom:7px}#mini[hidden],#card:not([hidden])~#mini{display:none}#mini .hrow{margin:3px 0}#mini .hrow b{font-size:13px}#mini .cap{margin:0 0 6px;color:var(--violet)}#mini small{font-size:11px}
+@media(max-width:1050px){#mini{display:none}}@media(max-width:750px){header b{font-size:16px}header button,header .green{font-size:11px;padding:8px 6px}header{gap:4px}#mobile{color:var(--text)}#legend{bottom:133px;left:10px}#card{top:22%;max-height:76%;width:96%;right:2%}#bar input{width:60px}#bar{gap:3px;font-size:11px}#mobileHealth{max-width:95%;text-align:left;font-size:11px;bottom:81px}#counter{font-size:11px}#viewerBox{padding:14px}}@media(max-width:370px){header svg{display:none}}
+</style>
+<header><svg width="33" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#006e62"/><path d="M4 19Q7 5 19 6T31 18Q28 29 17 30T4 19M9 19Q11 10 19 11T26 18Q24 25 17 25T9 19M14 19Q16 14 20 16T20 20T14 19" fill="none" stroke="#bdffdb" stroke-width="1.5"/></svg><b>EnviroTrace</b><small>U.S. environmental atlas</small><span style="flex:1"></span><button id=theme onclick="theme()">☾ Dark</button><button id=mobile>Filters</button><button onclick="home()">U.S. view</button><button class=green onclick="sources.showModal()">Sources</button></header>
+<main><aside id=side><div class=line><strong>Find a neighborhood</strong><button id=reset onclick="resetAll()">Reset all</button></div><br>
+<input id=q type=search aria-label="Search places" placeholder="ZIP, city, facility or lat, lon">
+<div class=line style="margin-top:8px"><select id=state aria-label=State><option value="">All states & territories</option></select><button class=green onclick="findPlace()">Find</button></div>
+<div id=note class=hint></div><div id=pinbox><div class=line><b id=spot>Search distance</b><button id=clear onclick="ringAt(radius?null:map.getCenter())">Set pin</button></div><div class=modes id=modes></div><small id=coords></small><small>Miles from pin · Search only, not exposure</small><button id=areaCSV hidden style="margin-top:9px;width:100%" onclick="downloadArea()"></button></div>
+<select id=metric aria-label="Cancer incidence map" onchange="changeMap()"><option value="-1">Cancer layer · Off</option><option value="0">All cancers · rate</option><option value="1">Leukemia · rate</option><option value="2">Lung & bronchus · rate</option><option value="3">Liver & bile duct · rate</option></select><button id=health onclick="showHealth()">County cancer data <span>2019–23 ↗</span></button>
+<div class=cap>Map layers</div><div id=layers></div>
+<div class=cap>Substance or CAS number</div><input type=search id=sub list=names placeholder="Try benzene or ozone" aria-label=Substance><datalist id=names></datalist>
+<details><summary>Industrial release filters</summary><select id=medium aria-label="TRI release type"><option value="">All reported forms</option><option value=4>Positive on-site total</option><option value=5>Air releases</option><option value=6>Surface water releases</option></select>
+</details><div id=autoh></div><hr><div class=line><strong>In this view</strong><span id=badge></span></div><div id=results></div></aside>
+<section id=surface><div id=map></div><button id=mobileHealth onclick="showHealth()">County health</button><div id=counter class=float>Loading records…</div>
+<div id=bar class="float line"><strong>Years</strong><input type=number aria-label="From year" id=start min=1957 max=2026 value=1957>–<input type=number aria-label="To year" id=end min=1957 max=2026 value=2026><button onclick="apply()">Apply</button><button onclick="localView()">St. Louis</button></div>
+<div id=legend class=float hidden></div><div id=card class=float hidden></div><button id=mini class=float hidden onclick="showHealth()"></button></section></main>
+<dialog onkeydown="if(event.key==='Escape')this.close()" id=viewerBox><button class=x onclick="viewerBox.close()">Close</button><h2 id=vname></h2><div id=vcount aria-live=polite></div><button id=csvBtn class=green style="margin:10px 0" onclick="saveRows()">Download CSV</button><input type=search id=vq placeholder="Filter rows by year, substance or ID" oninput="filterTable()"><div class=scroll><table><thead id=vhead></thead><tbody id=vbody></tbody></table></div><p class=hint>Selected source fields in the current filters. Annual totals include release routes beyond air and water. Different monitor standards may reuse measurements. Open a source to check the original file.</p></dialog><dialog id=sources><button class=x onclick="sources.close()">Close</button><h2>Sources & coverage</h2><p>Health and environmental records have no person-level link. The ring is a distance filter. <a href="https://data.cdc.gov/d/yjkw-uj5s" target="_blank">CDC PLACES 2025 release</a> shows modeled 2023 adult cancer history in census tracts using <a href="https://www2.census.gov/geo/tiger/GENZ2023/shp/" target="_blank">2023 cartographic boundaries</a>. The separate purple layer shows county cancer incidence per 100,000 per year. Color breaks use national quintiles of available county rates. Health periods stay fixed. No patient locations are shown.</p><p>Each marker represents a reporting facility, monitor site or NOAA incident. Numbers on circles count nearby markers. Layer totals follow filters across the US. The side list follows the current view.</p>
+<p><a href="https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present" target="_blank">EPA TRI • 2022–24</a> — Annual facility reports, including zero on-site totals. Search the original CSV by document control number. Air combines stack and fugitive releases. Amounts retain original units.</p>
+<p><a href="https://aqs.epa.gov/aqsweb/airdata/download_files.html" target="_blank">EPA AirData • 2022–24</a> — Selected annual monitor statistics for PM2.5, ozone, SO₂, NO₂, CO and benzene where available. Includes completeness flag Y and omits “Events Excluded” rows. Compare only matching measures and units. These are historical statistics, not live AQI.</p>
+<p><a href="https://incidentnews.noaa.gov/raw/index" target="_blank">NOAA IncidentNews</a> — Selected historical responses matched by US place labels and coordinate ranges. Offshore locations may appear. Dates are file opening dates. Many incidents lack a chemical name. No complete spill inventory is implied.</p>
+<p><a href="https://statecancerprofiles.cancer.gov/incidencerates/" target="_blank">NCI / CDC State Cancer Profiles</a> · 2019–23 annual averages and age-adjusted rates. <a target="_blank" href="https://statecancerprofiles.cancer.gov/help/data-use.html">Use only for statistical reporting and analysis. Never identify individuals.</a> <a target="_blank" href="https://github.com/plotly/datasets/blob/master/geojson-counties-fips.json">Generalized county boundaries</a> can differ near edges and changed jurisdictions. <a target="_blank" href="https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_zcta_national.zip">Census ZIP areas</a> use a representative point. Drag it to your street.</p>
+<p>Facilities and monitors use the latest available position per ID across years. Chemical notes cover selected substances only. NOAA spans selected dates, EPA layers cover 2022–24. No dump site inventory or personal exposure estimates.</p><p>Search matches text in these records, not every residential address. Filtering a substance hides records without matching labels. Map points do not establish exposure, spread or personal health risk. Missing records do not indicate safety.</p>
+<p>Street detail requires an internet connection. Tile requests reveal the map area to USGS. Searches run locally. <a href="https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json" target="_blank">Generalized state outlines</a>.</p>
+<details><summary>Leaflet license</summary><small>LICENSE_TEXT</small></details></dialog>
+<script>LEAFJS
+</script><script>
+const $=id=>document.getElementById(id),types=['Industrial reports','Air monitors','NOAA incidents'],colors=['#007c73','#5452bd','#dc572b'],fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:7}),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\bsaint\b/g,'st').trim()
+const map=L.map('map',{zoomControl:false,minZoom:0,maxZoom:17,zoomSnap:.25,preferCanvas:true,zoomAnimation:true,maxBounds:[[-25,-215],[85,210]]})
+L.control.zoom({position:'topright'}).addTo(map)
+L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{minZoom:0,attribution:'USGS The National Map',maxNativeZoom:16,noWrap:false}).addTo(map)
+const marks=L.layerGroup().addTo(map),hide=()=>{if(outline)outline.remove();if(focusDot)focusDot.remove();$('card').hidden=true;if(countyLayer){countyLayer.remove();countyLayer=null}},closeMenu=()=>{$('side').classList.remove('show');$('mobile').textContent='Filters'}
+$('mobile').onclick=()=>{hide();$('mobile').textContent=$('side').classList.toggle('show')?'Map':'Filters'}
+function home(){if(D.length){resetAll();ringAt(null)}closeMenu();map.invalidateSize({pan:false});hide();map.fitBounds([[24,-125],[50,-66]])}
+function localView(){if(D.length){resetAll();return}closeMenu();map.invalidateSize({pan:false});hide();map.setView([38.64,-90.22],10)}
+map.setView([38.64,-90.22],10)
+let D=[],F=[],limit=15,view=[],radius
+const src=['https://data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2024_US/csv','https://aqs.epa.gov/aqsweb/airdata/annual_conc_by_monitor_2024.zip','https://incidentnews.noaa.gov/incident/']
+function render(){
+ marks.clearLayers();let b=map.getBounds(),bins=new Map(),z=map.getZoom(),size=z<7?60:42
+ view=F.filter(d=>b.contains(d.point))
+ for(let d of view){let p=map.project(d.point),k=z>=16?d.point.join():[Math.floor(p.x/size),Math.floor(p.y/size)].join();if(!bins.has(k))bins.set(k,[]);bins.get(k).push(d)}
+ for(let a of bins.values()){
+ let n=a.length,pt=n===1?a[0].point:L.latLngBounds(a.map(d=>d.point)).getCenter(),color=a.every(d=>d[0]===a[0][0])?colors[a[0][0]]:'#183f50'
+ let circle=L.circleMarker(pt,{bubblingMouseEvents:false,radius:n===1?6:n<10?13:n<100?16:20,weight:2,color:'white',fillColor:color,fillOpacity:.94}).addTo(marks)
+ if(n>1)circle.bindTooltip(fmt(n),{permanent:true,direction:'center',className:'num',opacity:1})
+ else circle.bindTooltip(esc(a[0][1]))
+ circle.on('click',()=>{if(n===1)detail(a[0]);else if(z<16)map.setView(pt,Math.min(z+2,16));else panel('Shared location',rows(a))})
+ }
+ $('counter').innerHTML='<b>'+fmt(view.length)+'</b> locations & events<br><small>'+fmt(F.length)+(radius?' within '+mi+' mi':' matching nationwide')+'</small>'
+ $('badge').textContent=fmt(view.length)+' results'
+ view.sort((a,b)=>map.distance(a.point,radius||map.getCenter())-map.distance(b.point,radius||map.getCenter()))
+ listing();autoHealth()
+}
+function years(d){return d[0]===2?d[6]:[...new Set(d.matches.map(r=>r.at(-1)))].join(', ')}
+function rows(a){return a.map(d=>'<button class=result onclick="detail(D['+d.id+'])"><i class=dot style="background:'+colors[d[0]]+'"></i><span>'+esc(d[1])+'<small>'+d[3]+' · '+years(d)+' · '+types[d[0]]+(radius?' · '+(map.distance(radius,d.point)/1609.344).toFixed(2)+' mi':'')+'</small></span></button>').join('')}
+function listing(){$('results').innerHTML=(rows(view.slice(0,limit))||'<p>No matches in view. Try broader filters or U.S. view.</p>')+(view.length>limit?'<button onclick="limit+=30;listing()">Show more</button>':'')}
+function panel(name,html){let c=$('card');c.innerHTML='<button class=x onclick="hide()">Close</button><h2>'+esc(name)+'</h2>'+html;c.hidden=false;c.scrollTop=0}
+function apply(fit=true){
+ let q=norm($('q').value),s=$('state').value,m=$('medium').value,c=norm($('sub').value),lo=+$('start').value,hi=+$('end').value
+ if(lo>hi||lo<1957||hi>2026){alert('Choose a year range within 1957–2026.');return}
+ hide();limit=15;let counts=[0,0,0]
+ F=D.filter(d=>{
+ if((s&&s!==d[3])||(d[0]===2&&(d.year<lo||d.year>hi))||(radius&&map.distance(radius,d.point)>mi*1609.344)||(q&&!(' '+d.search+' ').includes(' '+q+' ')&&!(' '+d.search+' ').includes(' '+q+' '+d[3].toLowerCase()+' ')))return false
+ d.matches=d[7].filter(r=>(d[0]===2||(+r.at(-1)>=lo&&+r.at(-1)<=hi))&&(!m||d[0]||r[m]>0)&&(!c||r.key.includes(c)))
+ if(!d.matches.length)return false
+ counts[d[0]]++;return $('on'+d[0]).checked
+ })
+ $('areaCSV').hidden=!radius
+ $('areaCSV').disabled=!F.length
+ $('areaCSV').textContent='Export radius CSV · '+fmt(F.length)+' locations & events'
+ counts.forEach((n,i)=>$('n'+i).textContent=fmt(n))
+ if(fit){closeMenu();map.invalidateSize({pan:false});if(!radius&&(s||q||c)&&F.length)map.fitBounds(F.map(d=>d.point),{maxZoom:12,padding:[45,65],animate:false})}
+ render()
+}
+let pin,ring,countyLayer,Z,H,C,county,mi=5
+function inside(x,y,pts){
+ let odd=false
+ for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+ let [a,b]=pts[i],[c,d]=pts[j]
+ if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)odd=!odd
+ }
+ return odd
+}
+function locateCounty(pt){
+ let {lat:y,lng:x}=pt.wrap()
+ return C.find(f=>{let [a,b,c,d]=f.box;return x>=a&&x<=c&&y>=b&&y<=d&&f.polys.some(p=>inside(x,y,p[0])&&!p.slice(1).some(h=>inside(x,y,h)))})
+}
+const tracts=TRACT_PACK,cache=new Map(),titles=['All cancer sites','Leukemia','Lung & bronchus','Liver & bile duct'],codes=['001','090','047','035']
+const nci=i=>'https://statecancerprofiles.cancer.gov/incidencerates/index.php?stateFIPS=00&areatype=county&cancer='+codes[i]+'&stage=999&race=00&sex=0&age=001&year=0&type=incd&sortVariableName=rate&sortOrder=desc&output=1'
+const cdc='https://data.cdc.gov/d/yjkw-uj5s',note3='Environmental and health records are independent. Proximity does not establish exposure or causation.'
+let selected,outline,focusDot,shade,curData,serial=0
+map.createPane('healthPane').style.cssText='z-index:340;pointer-events:none'
+const purple=['#e1dbfa','#b6a3ee','#9776df','#7549cc','#49229f']
+function changeMap(){
+ if(shade)shade.remove()
+ let i=+$('metric').value
+ $('legend').hidden=i<0
+ if(i<0)return
+ let vals=Object.values(H).map(a=>a[i+1]).filter(Boolean).map(a=>+a[1]).sort((a,b)=>a-b)
+ let cuts=[1,2,3,4].map(x=>vals[Math.floor(vals.length*x/5)])
+ $('legend').innerHTML='<b>'+titles[i]+' · county rates</b><br><small>2019–23 · per 100,000 / year · <a target="_blank" href="'+nci(i)+'">NCI ↗</a></small><div class=scale>'+purple.map((p,j)=>'<span style="border-top:7px solid '+p+'">'+(j?'≥ '+cuts[j-1]:'&lt; '+cuts[0])+'</span>').join('')+'</div><small>Age-adjusted · Unshaded = unavailable</small>'
+ shade=L.geoJSON(C,{pane:'healthPane',interactive:false,style:f=>{let a=H[f.id]?.[i+1];return {weight:.7,color:'#796799',fillColor:a?purple[cuts.filter(x=>+a[1]>=x).length]:'transparent',fillOpacity:a?.52:0}}}).addTo(map)
+}
+async function lookup(f,p){
+ if(!f||!tracts[f.id])return
+ if(!cache.has(f.id)){
+ if(cache.size>12)cache.delete(cache.keys().next().value)
+ cache.set(f.id,unpack(tracts[f.id]).then(rows=>rows.map(([id,m,rs])=>[id,m,rs.map(r=>{let x=0,y=0,a=[];for(let i=0;i<r.length;i+=2)a.push([(x+=r[i])/1e4,(y+=r[i+1])/1e4]);return a})])))
+ }
+ let rows=await cache.get(f.id),{lng:x,lat:y}=p.wrap()
+ return rows.find(a=>a[2].reduce((b,r)=>b!==inside(x,y,r),false))
+}
+function mini(f,full){
+ let h=H[f?.id]
+ if(!h)return '<p>No matched registry area at this point.</p>'
+ return '<div class="county"><strong>'+esc(h[0])+'</strong><div class=hint>New cases per year · 2019–23 average</div>'+titles.map((t,i)=>{
+ let a=h[i+1];return '<div class="hrow"><a target="_blank" href="'+nci(i)+'">'+t+' ↗</a><b>'+(a?fmt(+a[0]):'—')+'</b></div>'+(full&&a?'<small>Rate '+a[1]+' · 95% CI '+a[2]+'–'+a[3]+'</small>':'')}).join('')+'<small>Whole county or independent city · <a href="'+nci(0)+'" target="_blank">NCI / CDC '+f.id+'</a></small></div>'
+}
+function tractInfo(t,full){
+ if(!t)return '<small>No matching neighborhood estimate.</small>'
+ let [id,a]=t
+ return '<div class=tract><div class=line><strong>Tract '+id.slice(5,9)+'.'+id.slice(9)+'</strong><a href="'+cdc+'" target="_blank">CDC PLACES ↗</a></div><div class=hrow>Adult cancer history <b>'+(a[0]?a[0]+'%':'—')+'</b></div><small>Modeled prevalence · 2023'+(a[0]?' · 95% CI '+a[1]+'%':'')+'<br>Non-skin cancer or melanoma</small>'+(full?'<p>Estimated share of adults who have had cancer. This is different from the number of new diagnoses per year.</p><small>Tract ID '+id+' · <a target="_blank" href="https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_'+id.slice(0,2)+'_tract_500k.zip">Census boundary ↗</a></small>':'')+'</div>'
+}
+function autoHealth(){
+ let p=radius||map.getCenter(),f=locateCounty(p),s=++serial,h=H[f?.id]
+ $('mini').hidden=!h
+ $('mobileHealth').textContent=h?h[0].split(',')[0]+' · '+(h[1]?fmt(+h[1][0]):'—')+' cases/yr · 2019–23 ↗':'Health data'
+ if(h)$('mini').innerHTML='<div class=cap>'+(radius?'Pin':'Center')+' · County health ↗</div><strong>'+esc(h[0])+'</strong><b>'+(h[1]?fmt(+h[1][0]):'—')+'</b><small>New cases / year · 2019–23 average</small>'+titles.slice(1).map((v,i)=>'<div class=hrow>'+v+'<b>'+(h[i+2]?fmt(+h[i+2][0]):'—')+'</b></div>').join('')+'<hr style="margin:9px 0"><small>NCI / CDC · Independent datasets.<br>No causal link implied.</small>'
+ $('autoh').innerHTML='<div class="cap">'+(radius?'At the pin':'At map center')+' · Health context</div><div id=autot></div>'+mini(f,false)+'<p class=hint>'+note3+'</p>'
+ lookup(f,p).then(t=>{if(s===serial)$('autot').innerHTML=tractInfo(t,false)})
+}
+function showHealth(p=radius||map.getCenter()){
+ closeMenu();hide();let f=locateCounty(p)
+ panel('Area health','<p>'+note3+'</p><div id=trinfo></div>'+mini(f,true)+'<p class=hint>Rates per 100,000 people per year, age-adjusted. All sexes, races and ages. — means unavailable or suppressed. Cancer types are included in the total. The purple line follows the county and the dashed blue line follows the tract. Generalized boundaries may misclassify edge locations.</p><button onclick="sources.showModal()">Sources & methods</button>')
+ if(f)countyLayer=L.geoJSON(f,{interactive:false,style:{fillOpacity:.045,color:'#9950e9',weight:2}}).addTo(map)
+ drawArea(f,p)
+}
+async function drawArea(f,p){
+ let el=$('trinfo'),t=await lookup(f,p)
+ if(!el.isConnected)return
+ el.innerHTML=tractInfo(t,true)
+ if(t)outline=L.polygon(t[2].map(r=>r.map(([x,y])=>[y,x])),{color:'#378cff',weight:2,dashArray:'5 4',interactive:false,fillOpacity:.09}).addTo(map)
+}
+function detail(d){
+ closeMenu();hide();curData=d;let p=L.latLng(d.point),f=locateCounty(p)
+ map.setView(p,Math.max(map.getZoom(),12),{animate:false})
+ if(map.getSize().x>850)map.panBy([185,0],{animate:false})
+ focusDot=L.circleMarker(p,{radius:12,weight:3,color:'#0ab799',fillOpacity:0,interactive:false}).addTo(map)
+ panel(d[1],'<div class=hint>'+esc(d[2])+' · '+d[3]+'<br>'+d.point.map(x=>x.toFixed(5)).join(', ')+' · '+(d[0]===2?'Reported location':'Site location')+'</div><div class=cap>'+types[d[0]]+' · '+years(d)+'</div><div class=line><button class=green onclick="viewer()">View '+d.matches.length+' source row'+(d.matches.length===1?'':'s')+'</button><button onclick="ringAt(curData.point)">Center radius</button></div><div id=summary3></div><div class=cap>Health at this location</div><p class=hint>'+note3+'</p><div id=trinfo></div>'+mini(f,false)+'<button onclick="showHealth(L.latLng(curData.point))">Rates & boundaries →</button><div id=studies></div>')
+ summary3view(d);drawArea(f,p)
+}
+function link3(d,r){return src[d[0]].replace('2024',r.at(-1))+(d[0]===2?r[1]:'')}
+function summary3view(d){
+ let names=[...new Set(d.matches.map(r=>r[0]))],t=d[0],r=d.matches[0]
+ $('summary3').innerHTML='<div class=box><strong>'+esc(names.slice(0,3).join(' · '))+(names.length>3?' +'+(names.length-3):'')+'</strong><br><small>'+['Annual releases by substance. Zero totals may appear.','Annual monitor statistics. Compare only like units and metrics.','Opened '+d[6]+' · Threat '+esc(r[2])+' · Case '+r[1]+'. A threat may not have resulted in a release.'][t]+'</small><br>'+[...new Set(d.matches.map(r=>'<a target="_blank" href="'+link3(d,r)+'">'+(t===2?'NOAA incident':(t?'AQS ':'TRI ')+r.at(-1))+' ↗</a>'))].join(' · ')+'</div>'
+ $('studies').innerHTML=names.map(science).join('')
+}
+function viewer(){
+ let d=curData,t=d[0]
+ $('vname').textContent=d[1];$('vq').value=''
+ $('vhead').innerHTML='<tr>'+(t===0?['Year','Chemical','CAS / group','On-site total','Air','Water','Unit','Document']:t===1?['Year','Parameter','Mean','Units','Metric','Standard','Events','Site','Code','POC']:['Opened','Material / threat','Category','Location','Case']).concat('Source').map(k=>'<th>'+k+'</th>').join('')+'</tr>'
+ filterTable();$('viewerBox').showModal()
+}
+let exportRows=[]
+function downloadArea(){
+ if(!radius||!F.length)return
+ const data=[['Site or event','Layer','Reported location','Latitude','Longitude','Distance (mi)','Radius (mi)','Year or opened date','Chemical, parameter or threat','Source']]
+ for(const d of F){
+   const distance=(map.distance(radius,d.point)/1609.344).toFixed(3)
+   for(const r of d.matches)data.push([d[1],types[d[0]],d[2],...d.point,distance,mi,d[0]===2?d[6]:r.at(-1),r[0],link3(d,r)])
+ }
+ saveRows(data,'radius-'+mi+'mi')
+}
+function saveRows(data=exportRows,name=curData[1]){
+ const quote=x=>{
+   let v=String(x??'')
+   if(/^\s*[=+@-]/.test(v)&&!Number.isFinite(Number(v)))v="'"+v
+   return '"'+v.replaceAll('"','""')+'"'
+ }
+ const csv=data.map(row=>row.map(quote).join(',')).join('\r\n')
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}))
+ a.download='EnviroTrace-'+String(name).replace(/[^a-z0-9]+/gi,'-')+'.csv'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function filterTable(){
+ let d=curData,t=d[0],q=norm($('vq').value)
+ let rows=d.matches.map(r=>[r,t===0?[r[7],r[0],r[2],fmt(r[4]),fmt(r[5]),fmt(r[6]),r[3],r[1]]:t===1?[r[9],r[0],r[3],r[4],r[5],r[7],r[8],r[1],r[2],r[6]]:[d[6],r[0],r[2],d[2],r[1]]]).filter(([r,a])=>norm(a.join(' ')).includes(q))
+ $('csvBtn').disabled=!rows.length
+ $('csvBtn').textContent=rows.length?'Download CSV ('+rows.length+')':'No matches'
+ exportRows=[['Site or event','Latitude','Longitude',...Array.from($('vhead').querySelectorAll('th'),x=>x.textContent)],...rows.map(([r,a])=>[d[1],...d.point,...a,link3(d,r)])]
+ $('vcount').textContent=rows.length+' matching rows · '+types[t]
+ $('vbody').innerHTML=rows.map(([r,a])=>'<tr>'+a.map(x=>'<td>'+esc(x)+'</td>').join('')+'<td><a target="_blank" href="'+link3(d,r)+'">'+['EPA CSV','EPA ZIP','NOAA'][t]+' ↗</a></td></tr>').join('')
+}
+function theme(){
+ let dark=document.body.classList.toggle('dark')
+ $('theme').innerText=dark?'☀ Light':'☾ Dark'
+ try{localStorage.setItem('atlasTheme',dark?'dark':'light')}catch{}
+}
+try{if(localStorage.getItem('atlasTheme')==='dark')theme()}catch{}
+function ringAt(p,zoom=true){
+ hide();closeMenu();map.invalidateSize({pan:false})
+ if(p){$('q').value='';$('state').value=''}if(pin)pin.remove();if(ring)ring.remove();pin=ring=null;radius=p?L.latLng(p):null
+ if(radius){
+ ring=L.circle(radius,{radius:mi*1609.344,weight:2,color:'#008979',fillColor:'#00aa96',fillOpacity:.105,interactive:false}).addTo(map)
+ pin=L.marker(radius,{draggable:true,icon:L.divIcon({className:'pin',iconSize:[20,20]}),title:'Drag to move your search'}).addTo(map)
+ pin.on('click',()=>showHealth());pin.on('dragend',()=>ringAt(pin.getLatLng(),false))
+ if(zoom)map.fitBounds(ring.getBounds(),{padding:[28,67],animate:false})
+ }
+ $('modes').innerHTML=[.5,1,3,5,10,25].map(v=>'<button class="'+(v===mi?'active':'')+'" onclick="mi='+v+';ringAt(radius||map.getCenter())">'+v+'</button>').join('')
+ $('clear').textContent=radius?'Clear':'Set pin'
+ $('spot').textContent=radius?mi+' mi radius':'Search distance'
+ $('coords').textContent=radius?radius.lat.toFixed(4)+', '+radius.lng.toFixed(4)+' · Drag pin to move':'Click a location on the map to set a pin.'
+ if(D.length)apply(false)
+}
+function findPlace(){
+ let raw=$('q').value.trim()
+ $('note').textContent=''
+ if(!raw){if(radius)ringAt(radius);return apply()}
+ let p=Z[raw],xy=raw.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/)
+ if(xy)p=xy.slice(1).map(Number)
+ if(p){
+ if(xy&&!locateCounty(L.latLng(p))){$('note').textContent='Choose a point inside a mapped US county.';return}
+ $('q').value='';$('state').value='';ringAt(p);$('note').textContent=xy?'Coordinates selected':raw+' · Census ZIP area reference point';return
+ }
+ if(radius)ringAt(null)
+ apply()
+}
+const refs={'benzene':'Exposure increases the risk of leukemia and other blood disorders.','trichloroethylene':'Exposure is linked to increased kidney cancer risk.','formaldehyde':'Studies of highly exposed workers link formaldehyde to myeloid leukemia and certain upper airway cancers.','vinyl chloride':'Exposure increases the risk of liver angiosarcoma.','arsenic':'Long-term ingestion in drinking water is linked to bladder, lung and skin cancers.','cadmium':'Occupational exposure to cadmium compounds is linked to lung cancer.','asbestos':'Exposure can cause mesothelioma and lung cancer.'}
+function science(name){
+ let k=name.toLowerCase().split(' (')[0]
+ return refs[k]?'<div class=box><strong>Health evidence · '+esc(k)+'</strong><p>'+refs[k]+' A nearby record does not establish exposure or explain local cases.</p><a target="_blank" href="https://www.cancer.gov/about-cancer/causes-prevention/risk/substances/'+k.replaceAll(' ','-')+'">National Cancer Institute ↗</a></div>':''
+}
+function resetAll(){$('metric').value='-1';changeMap();
+ for(let id of ['state','q','sub','medium'])$(id).value=''
+ $('note').textContent='';$('start').value=1957;$('end').value=2026;types.forEach((_,i)=>$('on'+i).checked=true);mi=5;ringAt([38.64,-90.22])
+}
+async function unpack(s){return new Response(new Blob([Uint8Array.from(atob(s),x=>x.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).json()}
+async function boot(){
+ ;[Z,H,C]=await unpack('EXTRA_DATA')
+ C.forEach(f=>{let b=L.geoJSON(f).getBounds(); f.box=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()];f.polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates})
+ let [states,geo,data]=await unpack('PAYLOAD')
+ D=data;L.geoJSON(geo,{interactive:false,style:{weight:1,color:'#5b898c',fillOpacity:.035}}).addTo(map)
+ Object.keys(states).sort().forEach(k=>$('state').add(new Option(states[k],k)))
+ let names=new Set()
+ D.forEach((d,i)=>{d.id=i;d.point=[d[4],d[3]==='AK'&&d[5]>0?d[5]-360:d[5]];d.year=+d[6].slice(0,4);d.search=norm([d[1],d[2],d[3],states[d[3]],d[2].split(',')[1]||'',d[3],d[2].split(' · ')[1]||'',d[3]].join(' '));d[7].forEach(r=>{r.key=norm(r[0]+' '+r[2]);if(d[0]!==2)names.add(r[0])})})
+ for(let n of [...names].sort())$('names').append(new Option(n,n))
+ $('layers').innerHTML=types.map((t,i)=>'<label><input type=checkbox id=on'+i+' checked onchange="apply(false)"><i class=dot style="background:'+colors[i]+'"></i>'+t+'<small id=n'+i+'></small></label>').join('')+'<small>Dark blue clusters combine layers.</small>'
+ for(let id of ['sub','q']){$(id).onkeydown=e=>{if(e.key==='Enter')id==='q'?findPlace():apply(!radius)};$(id).oninput=()=>{if(id==='sub'||!$('q').value)apply(false)}}
+ $('state').onchange=()=>{if(radius)ringAt(null);$('q').value='';apply()};$('medium').onchange=()=>apply(false)
+ map.on('resize',()=>{if(radius&&ring&&$('card').hidden)map.fitBounds(ring.getBounds(),{padding:[28,67],animate:false})});map.on('moveend',render);map.on('click',e=>{if(!$('card').hidden)return hide();$('q').value='';$('state').value='';$('note').textContent='';ringAt(e.latlng,false)});resetAll()
+}
+boot().catch(e=>{$('counter').textContent='Open this file in a current browser. '+e;console.error(e)})
+</script><style>.leaflet-tooltip.num{border:0;background:none;box-shadow:none;color:white;font:bold 12px Arial;padding:0;pointer-events:none}</style></html>
