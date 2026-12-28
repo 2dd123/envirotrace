@@ -15,3 +15,5 @@ Source commit `17435bb8bd85dd244ed0cc835af91830ad0c0b25` updates v5.template wit
 ## V7 location-first checkpoint
 
 Source commit f9aab5a adds category counts, regional cancer reference markers, and experimental Census address lookup. ZIP and coordinates remain local. Address lookup is unverified and city-only lookup may fail; no dispersion model or impact boundaries added. County markers use bounding-box centers, not patient locations. V6 workflow run 52400575304 passed; subsequent Pages configuration failed after browser tests passed. Public Pages hosting is approved; repository settings may require enabling GitHub Actions as source. V7 regression checks and artifact-first workflow committed; results pending. Next: verify tests, address lookup and mobile usability, improve city search and source-specific impact documentation. No claim of live deployment until verified.
+
+V7 verification: run 52403835958 completed build and test.py successfully; artifact 18095727349 exists (21,750,526 bytes). Deployment not yet verified. Address/city geocoding and physical mobile testing remain unverified.
