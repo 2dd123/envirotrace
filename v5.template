@@ -47,7 +47,7 @@ header .green,.green,#bar button,.modes button.active{background:var(--accent);c
 #areaCSV{font-size:12px}#overview{margin-top:7px}
 @media(max-width:750px){#q{font-size:16px}#sourceStatus{margin-top:8px}#mapPlace{max-width:184px}#side{padding:16px 18px}#legend{max-width:180px;font-size:10px;padding:8px;bottom:133px}#counter{max-width:210px}#card{max-height:76%;top:22%}#mobile{font-weight:700}}
 </style>
-<header><svg width="33" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#006e62"/><path d="M4 19Q7 5 19 6T31 18Q28 29 17 30T4 19M9 19Q11 10 19 11T26 18Q24 25 17 25T9 19M14 19Q16 14 20 16T20 20T14 19" fill="none" stroke="#bdffdb" stroke-width="1.5"/></svg><b>EnviroTrace</b><small>U.S. environmental atlas</small><span style="flex:1"></span><button id=theme onclick="theme()">☾ Dark</button><button id=mobile>Explore</button><button onclick="home()">U.S. view</button><button class=green onclick="sources.showModal()">Sources</button></header>
+<header><svg width="33" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#006e62"/><path d="M4 19Q7 5 19 6T31 18Q28 29 17 30T4 19M9 19Q11 10 19 11T26 18Q24 25 17 25T9 19M14 19Q16 14 20 16T20 20T14 19" fill="none" stroke="#bdffdb" stroke-width="1.5"/></svg><b>EnviroTrace</b><small>U.S. environmental atlas</small><span style="flex:1"></span><button id=theme aria-pressed="false" onclick="theme()">Dark</button><button id=mobile>Explore</button><button id=usView aria-label="Reset to United States view" onclick="home()"><span class=long>U.S. view</span><span class=short>U.S.</span></button><button class=green onclick="sources.showModal()">Sources</button></header>
 <main><aside id=side><div class=line><strong>Explore a location</strong><button id=reset onclick="resetAll()">Reset all</button></div><br>
 <div id=searchLine><input id=q type=search aria-label="Search places" placeholder="City, ZIP, address or coordinates" autocomplete=off><button id=findBtn class=green onclick="findPlace()" disabled>Find</button></div>
 <p class=hint>ZIP, city and county suggestions work locally. Address lookup sends your query to the US Census geocoder only when requested.</p>
@@ -172,7 +172,7 @@ function changeMap(){
  $('legend').hidden=i<0
  if(i<0)return
  shade=L.layerGroup().addTo(map)
- $('legend').innerHTML='<b>'+titles[i]+' · regional statistics</b><br><small>2019–23 · age-adjusted rate per 100,000/year. Pins represent county reference points, not patients. Zoom to city level to see them.</small>'
+ $('legend').innerHTML='<b>'+titles[i]+' · regional statistics</b><br><small>2019–23 · age-adjusted rate per 100,000/year. County reference points, not patients.<span class=legendDetail> Zoom to city level to see them.</span></small>'
  if(map.getZoom()<8)return
  const bounds=map.getBounds();for(const f of C){let h=H[f.id],v=h?.[i+1];if(!v)continue;let p=L.latLng((f.box[1]+f.box[3])/2,(f.box[0]+f.box[2])/2);if(!bounds.contains(p))continue;L.circleMarker(p,{radius:9,color:'#fff',weight:2,fillColor:'#8067ad',fillOpacity:1}).bindTooltip(esc(h[0])+' · '+esc(v[1])).on('click',()=>panel('Community health',mini(f,true)+'<p>'+note3+'</p>')).addTo(shade)}
 
@@ -278,7 +278,7 @@ function filterTable(){
 }
 function theme(){
  let dark=document.body.classList.toggle('dark')
- $('theme').innerText=dark?'☀ Light':'☾ Dark'
+ $('theme').innerText=dark?'Light':'Dark';$('theme').setAttribute('aria-pressed',String(dark))
  try{localStorage.setItem('atlasTheme',dark?'dark':'light')}catch{}
 }
 try{if(localStorage.getItem('atlasTheme')==='dark')theme()}catch{}
@@ -432,4 +432,19 @@ async function boot(){
  map.on('moveend',render);map.on('click',()=>{if(!$('card').hidden)hide()});resetAll()
 }
 boot().catch(e=>{$('recordCount').textContent='Open this file in a current browser. '+e;console.error(e)})
-</script><style>.leaflet-tooltip.num{border:0;background:none;box-shadow:none;color:white;font:bold 12px Arial;padding:0;pointer-events:none}</style></html>
+</script><style>.leaflet-tooltip.num{border:0;background:none;box-shadow:none;color:white;font:bold 12px Arial;padding:0;pointer-events:none}
+/* Keep map panes and Leaflet controls behind the mobile search drawer. */
+#surface{isolation:isolate;min-width:0}
+#usView .short{display:none}
+@media(max-width:750px){
+  #side.show{z-index:650}
+  header b,header button{white-space:nowrap}
+  header button{flex-shrink:0}
+  header svg{flex-shrink:0;width:23px}
+  #usView .long{display:none}
+  #usView .short{display:inline}
+  #legend{max-width:200px;line-height:1.35}
+  #legend small{font-size:inherit;line-height:1.35}
+  #legend .legendDetail{display:none}
+}
+</style></html>

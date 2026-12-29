@@ -139,10 +139,13 @@ def main():
                 t.set_viewport_size({"width": 390, "height": 844})
                 screenshot(t, "mobile-map")
                 t.click("#mobile")
+                assert t.evaluate("""() => { const r=document.querySelector(".leaflet-control-zoom").getBoundingClientRect(); return Boolean(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("#side")); }"""), "Map controls cover mobile search panel"
                 t.fill("#q","Detroit")
                 screenshot(t, "mobile-search")
                 assert t.locator(".place-result").count()>0
-                t.click("#mobile")
+                t.locator(".place-result").first.click()
+                assert not t.is_visible("#side")
+                assert "detroit" in t.inner_text("#mapPlace").lower()
                 t.click("#mobileHealth")
                 assert t.is_visible("#card")
                 assert "Area health" in t.inner_text("#card")
