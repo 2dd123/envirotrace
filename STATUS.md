@@ -42,3 +42,6 @@ Run 52605612979 (9692a97) passed all five parser tests and all Chromium regressi
 
 ## Mobile usability refinement
 V9.1 candidate isolates the Leaflet pane behind the sidebar, keeps mobile header labels on one line, reduces legend text at phone sizes, exposes theme state to assistive technology, and adds mobile pointer interception and city-selection regression assertions. HTML build, JS syntax and Python compile checks passed locally. Local Chromium binary is unavailable; GitHub Actions must verify the candidate. Last tested V9 artifact is unchanged. Pages still requires activation.
+
+## V9.1 verification — 2026-12-29
+Run 52615112991 at 0467fe06 passed all five parser tests and all browser regressions, including mobile drawer pointer interception and city selection. Preview artifact 18182639563 and screenshot artifact 18184436801 are available; preview job and snapshot persistence succeeded. NOAA, AQS and TRI refreshed; CDC cancer, asthma and COPD requests timed out, retaining prior verified snapshots. NCI reachable, incidence remains 2019–23. Pages configure step failed with Not Found; owner must enable GitHub Actions as Pages source. No live URL verified. Physical phone, live address lookup, live AQI, documented footprints and modeled exposure remain unverified or unimplemented. Next: activate Pages, verify deployment, improve CDC refresh resilience.
