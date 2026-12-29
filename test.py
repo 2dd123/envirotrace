@@ -33,8 +33,9 @@ def main():
             b = p.chromium.launch(executable_path=os.getenv("ENVIROTRACE_CHROMIUM") or None, args=["--no-sandbox"], timeout=30000)
             try:
                 t = b.new_page(viewport={"width": 1440, "height": 940}, accept_downloads=True)
-                t.set_default_timeout(15000)
-                t.on("pageerror", lambda e: checkpoint(f"Browser error: {e}"))
+                t.set_default_timeout(18000)
+                errors = []
+                t.on("pageerror", lambda e: (errors.append(str(e)), checkpoint(f"Browser error: {e}")))
                 # Data and Leaflet are bundled. Simulate a blank basemap so slow or
                 # unreachable external tile servers cannot block offline regression.
                 t.route("https://basemap.nationalmap.gov/**", lambda route: route.abort())
@@ -45,6 +46,10 @@ def main():
                 assert t.evaluate("radius === null")
                 assert t.evaluate("view.length > 0 && view.every(d => map.getBounds().contains(d.point))")
                 assert "Visible map records" in t.inner_text("#overview")
+                assert "Scanned" in t.inner_text("#scanStatus")
+                assert t.evaluate("placeIndex.length") > 1000
+                assert t.locator("#sourceRows .sourceRow").count() == 6
+                assert t.evaluate("lastScan.rows === view.reduce((n,d)=>n+d.matches.length,0)")
                 screenshot(t, "initial")
 
                 checkpoint("Export visible records")
@@ -62,6 +67,37 @@ def main():
                 t.evaluate("() => { map.setView([38.64,-90.22],10,{animate:false}); }")
                 assert t.evaluate("view.length > 0 && view.every(d=>map.getBounds().contains(d.point))")
 
+                checkpoint("Offline city, county, ambiguous place and address-candidate navigation")
+                t.fill("#q","Springfield")
+                t.press("#q","Enter")
+                assert t.locator(".place-result").count() > 1
+                t.fill("#q","Detroit MI")
+                t.press("#q","Enter")
+                assert t.evaluate("Math.abs(map.getCenter().lat-42.33)<0.5")
+                assert t.evaluate("Math.abs(map.getCenter().lng+83.05)<0.5")
+                assert "Detroit" in t.inner_text("#note")
+                t.fill("#q","91, 181")
+                t.press("#q","Enter")
+                assert "Latitude must be" in t.inner_text("#note")
+                t.fill("#q","Wayne County MI")
+                t.press("#q","Enter")
+                assert "Wayne County" in t.inner_text("#note")
+                # Contract test only: live service availability is tested separately.
+                t.route("https://geocoding.geo.census.gov/**",lambda route:route.fulfill(headers={"Access-Control-Allow-Origin":"*"},json={"result":{"addressMatches":[{"matchedAddress":"Test address, Detroit, MI","coordinates":{"x":-83.05,"y":42.33}},{"matchedAddress":"Alternate match, Detroit, MI","coordinates":{"x":-83.06,"y":42.34}}]}}))
+                t.fill("#q","100 fictional street, Detroit, MI")
+                t.press("#q","Enter")
+                t.click("#onlineLookup")
+                t.wait_for_selector(".place-result")
+                assert t.locator(".place-result").count() == 2
+                t.locator(".place-result").first.click()
+                assert abs(t.evaluate("map.getCenter().lat")-42.33)<.02
+                t.evaluate("() => { map.setView([38.64,-90.22],10,{animate:false}); }")
+                checkpoint("Air concentration bubbles")
+                t.select_option("#airMetric","pm25")
+                t.select_option("#airYear","2024")
+                assert t.evaluate("airLayer.getLayers().length")>0
+                assert "not spread" in t.inner_text("#airLegend")
+                t.select_option("#airMetric","")
                 checkpoint("Theme and city-scale regional health markers")
                 t.click("#theme")
                 t.select_option("#metric", "0")
@@ -72,7 +108,7 @@ def main():
                 t.fill("#q", "63125")
                 t.press("#q", "Enter")
                 t.fill("#sub", "benzene")
-                t.locator(".result").first.click()
+                t.locator(".result").filter(has_text="Jd Streett").first.click()
                 t.wait_for_selector("#trinfo .tract")
                 screenshot(t, "source")
                 checkpoint("Optional distance guide")
@@ -96,11 +132,19 @@ def main():
                 t.click("#reset")
 
                 checkpoint("Mobile layout and health panel")
+                t.click("#theme")
                 t.set_viewport_size({"width": 390, "height": 844})
-                screenshot(t, "mobile")
+                screenshot(t, "mobile-map")
+                t.click("#mobile")
+                t.fill("#q","Detroit")
+                screenshot(t, "mobile-search")
+                assert t.locator(".place-result").count()>0
+                t.click("#mobile")
                 t.click("#mobileHealth")
                 assert t.is_visible("#card")
                 assert "Area health" in t.inner_text("#card")
+                screenshot(t, "mobile-health")
+                assert not errors, errors
                 checkpoint("All browser regression checks passed")
             finally:
                 b.close()
