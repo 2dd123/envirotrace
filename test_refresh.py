@@ -1,8 +1,9 @@
+import datetime as dt
 import csv
 import io
 import unittest
 import zipfile
-from refresh_sources import parse_noaa, parse_aqs, parse_tri, parse_cdc, validate, keep_years
+from refresh_sources import parse_noaa, parse_aqs, parse_tri, parse_cdc, parse_airnow, validate, keep_years
 
 STATES={"MO":"Missouri","MI":"Michigan","WA":"Washington"}
 
@@ -37,6 +38,19 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual(result["26163500100"]["values"][0],5.3)
         self.assertEqual(len(result),1)
         self.assertEqual(len(parse_cdc([dict(row,measureid="COPD")],"COPD")),1)
+    def test_airnow(self):
+        base="05/28/19|05/28/19|20:00|MST|0|O|N|Example|MO|38.6|-90.2|PM10|18|Good|No||Agency"
+        forecast=base.replace("|O|","|F|").replace("|18|","|200|")
+        high=base.replace("|PM10|18|Good|","|PM2.5|154|Unhealthy|")
+        old=base.replace("20:00","19:00").replace("|18|","|210|")
+        bad=base.replace("|18|","|999|")
+        timestamp=dt.datetime(2019,5,29,4,tzinfo=dt.timezone.utc)
+        out=parse_airnow("\n".join([base,forecast,high,old,bad]).encode(),STATES,timestamp)
+        self.assertEqual(len(out),1)
+        self.assertEqual(out[0]["aqi"],154)
+        self.assertEqual(out[0]["pollutant"],"PM2.5")
+        self.assertEqual(out[0]["observed"],"2019-05-29T03:00:00+00:00")
+        self.assertEqual(parse_airnow(base.encode(),STATES,timestamp+dt.timedelta(days=2)),[])
     def test_fail_closed(self):
         with self.assertRaises(ValueError):validate([],100,"source")
         self.assertEqual(keep_years([[1,"","","",0,0,"2024",[]],[1,"","","",0,0,"2025",[]]],[[1,"","","",0,0,"2025",["new"]]])[0][6],"2024")

@@ -42,15 +42,31 @@ def main():
                 checkpoint("Load standalone HTML and health context")
                 t.goto(f"http://127.0.0.1:{server.server_port}/EnviroTrace-v5.html",
                        wait_until="domcontentloaded", timeout=45000)
-                t.wait_for_selector("#autot .tract", timeout=30000)
+                t.wait_for_function("() => D.length > 0 && !!document.querySelector('#healthSummary').textContent", timeout=30000)
+                assert t.locator("#autoh .tract").count() == 0
+                assert not t.locator("#recordDetails").evaluate("(el) => el.open")
+                assert t.evaluate("mapMode")== "overview"
                 assert t.evaluate("radius === null")
                 assert t.evaluate("view.length > 0 && view.every(d => map.getBounds().contains(d.point))")
                 assert "Visible map records" in t.inner_text("#overview")
                 assert "Scanned" in t.inner_text("#scanStatus")
                 assert t.evaluate("placeIndex.length") > 1000
-                assert t.locator("#sourceRows .sourceRow").count() == 6
+                assert t.locator("#sourceRows .sourceRow").count() == 7
                 assert t.evaluate("lastScan.rows === view.reduce((n,d)=>n+d.matches.length,0)")
                 screenshot(t, "initial")
+                checkpoint("Official AQI categories and progressive source details")
+                assert t.evaluate("aqiCategory(50).label") == "Good"
+                assert t.evaluate("aqiCategory(51).label") == "Moderate"
+                assert t.evaluate("aqiCategory(151).label") == "Unhealthy"
+                assert t.evaluate("aqiCategory(301).label") == "Hazardous"
+                t.evaluate("""() => { const saved=airNow; airNow=[{name:'Test area',state:'MO',lat:38.64,lon:-90.22,aqi:154,pollutant:'PM2.5',observed:new Date().toISOString(),agency:'Test'}]; renderAQI(); window.restoreAQI=()=>{airNow=saved;renderAQI()}; }""")
+                assert "Unhealthy" in t.inner_text("#aqiSummary")
+                assert t.evaluate("aqiLayer.getLayers().length") == 1
+                t.evaluate("() => { airNow[0].observed=new Date(Date.now()-5*3600000).toISOString();renderAQI(); }")
+                assert "unavailable" in t.inner_text("#aqiSummary").lower()
+                t.evaluate("restoreAQI()")
+                t.click("#modeRecords")
+                assert t.locator("#recordDetails").evaluate("(el) => el.open")
 
                 checkpoint("Export visible records")
                 with t.expect_download(timeout=15000) as area:
@@ -103,10 +119,12 @@ def main():
                 t.select_option("#airMetric","")
                 checkpoint("Theme and city-scale regional health markers")
                 t.click("#theme")
+                t.click("#modeHealth")
                 t.select_option("#metric", "0")
                 assert t.evaluate("shade.getLayers().length") > 0
                 screenshot(t, "dark")
 
+                t.click("#modeRecords")
                 checkpoint("ZIP navigation, substance filter and source detail")
                 t.fill("#q", "63125")
                 t.press("#q", "Enter")
@@ -152,6 +170,17 @@ def main():
                 screenshot(t, "mobile-health")
                 assert not errors, errors
                 checkpoint("All browser regression checks passed")
+                # Optional real-basemap design evidence. Network tile failures do not
+                # invalidate the deterministic functional regression.
+                if os.getenv("ENVIROTRACE_SCREENSHOTS") == "1":
+                    t.evaluate("() => { hide();setMapMode('overview'); }")
+                    t.unroute("https://basemap.nationalmap.gov/**")
+                    t.evaluate("() => { basemap.redraw(); }")
+                    try:
+                        t.wait_for_function("() => [...document.querySelectorAll('.leaflet-tile')].some(i=>i.complete&&i.naturalWidth>0)",timeout=8000)
+                        screenshot(t,"mobile-basemap")
+                    except Exception as e:
+                        checkpoint("Live basemap screenshot unavailable")
             finally:
                 b.close()
     finally:

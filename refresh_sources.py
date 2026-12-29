@@ -27,6 +27,7 @@ TRI = "https://data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/{}_US/
 CDC = "https://data.cdc.gov/resource/cwsq-ngmh.json"
 CDC_PAGE = "https://data.cdc.gov/d/cwsq-ngmh"
 NCI = "https://statecancerprofiles.cancer.gov/incidencerates/"
+AIRNOW = "https://files.airnowtech.org/airnow/today/reportingarea.dat"
 PARAMETERS = {"88101", "44201", "42401", "42101", "42602", "45201"}
 
 
@@ -193,6 +194,36 @@ def parse_tri(data, states, year):
     return sorted(sites.values(),key=lambda d:(d[3],d[1],d[4],d[5]))
 
 
+def parse_airnow(data, states, at=None):
+    """Latest observed AQI per reporting area, not forecast or point exposure."""
+    at = at or dt.datetime.now(dt.timezone.utc)
+    offset = {"UTC":0,"GMT":0,"AST":-4,"ADT":-3,"EST":-5,"EDT":-4,"CST":-6,"CDT":-5,
+              "MST":-7,"MDT":-6,"PST":-8,"PDT":-7,"AKST":-9,"AKDT":-8,"HST":-10,
+              "HAST":-10,"HADT":-9,"ChST":10,"CHST":10,"SST":-11}
+    areas = {}
+    for row in csv.reader(io.StringIO(data.decode("utf-8-sig", errors="replace")), delimiter="|"):
+        try:
+            if len(row)<15 or row[5]!="O" or row[8] not in states or row[3] not in offset:
+                continue
+            observed = dt.datetime.strptime(row[1]+" "+row[2],"%m/%d/%y %H:%M").replace(
+                tzinfo=dt.timezone(dt.timedelta(hours=offset[row[3]]))).astimezone(dt.timezone.utc)
+            if observed > at+dt.timedelta(minutes=30) or observed < at-dt.timedelta(hours=24):
+                continue
+            value=int(row[12]); lat,lon=point(row[9],row[10])
+            if not 0<=value<=500 or not row[7].strip() or not row[11].strip():
+                continue
+            item={"name":row[7].strip(),"state":row[8],"lat":lat,"lon":lon,
+                  "aqi":value,"pollutant":row[11].strip(),"observed":observed.isoformat(),
+                  "agency":row[16].strip() if len(row)>16 else ""}
+            key=(item["name"],item["state"],lat,lon)
+            prior=areas.get(key)
+            if prior is None or (item["observed"],value)>(prior["observed"],prior["aqi"]):
+                areas[key]=item
+        except (ValueError,TypeError,IndexError):
+            continue
+    return sorted(areas.values(),key=lambda a:(a["state"],a["name"]))
+
+
 def parse_cdc(rows, measure="CANCER"):
     out = {}
     for r in rows:
@@ -244,7 +275,10 @@ def refresh_one(key, previous, states, current):
     if key=="nci":
         fetch(NCI,5*1024*1024)
         return None, {"checkedAt":checked,"summary":"Registry source reachable; bundled incidence remains 2019–23. New release import pending."}
-    if key=="noaa":
+    if key=="airnow":
+        data=validate(parse_airnow(fetch(AIRNOW,8*1024*1024),states),50,"AirNow")
+        summary=f"Imported observed AQI for {len(data):,} reporting areas; latest observation {max(a['observed'] for a in data)}. Preliminary snapshot, not a live feed."
+    elif key=="noaa":
         data=validate(parse_noaa(fetch(NOAA,15*1024*1024),states),1000,"NOAA")
         summary=f"Imported {len(data):,} selected incident reports · latest opening date {max(d[6] for d in data)}. Not a live spill census."
     elif key=="aqs":
@@ -303,8 +337,8 @@ def main():
     updated=dict(previous)
     status=dict(previous.get("status",{}))
     current=dt.datetime.now(dt.timezone.utc).year
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        jobs={k:pool.submit(refresh_one,k,previous.get(k,{} if k in {"cdc","cdc_context"} else []),states,current) for k in ["noaa","aqs","tri","cdc","cdc_context","nci"]}
+    with ThreadPoolExecutor(max_workers=7) as pool:
+        jobs={k:pool.submit(refresh_one,k,previous.get(k,{} if k in {"cdc","cdc_context"} else []),states,current) for k in ["noaa","aqs","tri","cdc","cdc_context","nci","airnow"]}
         for key,future in jobs.items():
             try:
                 data,meta=future.result()
