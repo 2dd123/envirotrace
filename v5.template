@@ -291,7 +291,7 @@ function ringAt(p,zoom=true){
 function choosePlace(point,label,zoom=10){
  cancelSearch();$('placeChoices').replaceChildren();$('note').textContent=label;
  lastSearch={point:L.latLng(point),label};$('q').value='';$('state').value='';hide();closeMenu();map.invalidateSize({pan:false});
- map.setView(point,zoom,{animate:false});apply(false)
+ map.setView(point,zoom,{animate:false});apply(false);$('note').textContent=label;$('mapPlace').textContent=label
 }
 function median(a){const sorted=[...a].sort((x,y)=>x-y);return sorted[Math.floor(sorted.length/2)]}
 function buildPlaces(states){
