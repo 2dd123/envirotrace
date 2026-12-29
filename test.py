@@ -75,13 +75,16 @@ def main():
                 t.press("#q","Enter")
                 assert t.evaluate("Math.abs(map.getCenter().lat-42.33)<0.5")
                 assert t.evaluate("Math.abs(map.getCenter().lng+83.05)<0.5")
-                assert "Detroit" in t.inner_text("#note")
+                assert "detroit" in t.inner_text("#note").lower(), t.inner_text("#note")
+                assert "detroit" in t.inner_text("#mapPlace").lower(), t.inner_text("#mapPlace")
                 t.fill("#q","91, 181")
                 t.press("#q","Enter")
                 assert "Latitude must be" in t.inner_text("#note")
                 t.fill("#q","Wayne County MI")
                 t.press("#q","Enter")
-                assert "Wayne County" in t.inner_text("#note")
+                if t.locator(".place-result").count():
+                    t.locator(".place-result").filter(has_text="Wayne").first.click()
+                assert "wayne county" in t.inner_text("#note").lower(), t.inner_text("#note")
                 # Contract test only: live service availability is tested separately.
                 t.route("https://geocoding.geo.census.gov/**",lambda route:route.fulfill(headers={"Access-Control-Allow-Origin":"*"},json={"result":{"addressMatches":[{"matchedAddress":"Test address, Detroit, MI","coordinates":{"x":-83.05,"y":42.33}},{"matchedAddress":"Alternate match, Detroit, MI","coordinates":{"x":-83.06,"y":42.34}}]}}))
                 t.fill("#q","100 fictional street, Detroit, MI")
