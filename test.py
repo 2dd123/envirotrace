@@ -42,18 +42,21 @@ def main():
                 checkpoint("Load standalone HTML and health context")
                 t.goto(f"http://127.0.0.1:{server.server_port}/EnviroTrace-v5.html",
                        wait_until="domcontentloaded", timeout=45000)
-                t.wait_for_function("() => D.length > 0 && !!document.querySelector('#healthSummary').textContent", timeout=30000)
+                t.on("console", lambda m: checkpoint(f"Console error: {m.text}") if m.type=="error" and "Failed to load resource" not in m.text else None)
+                # Wait for the complete render, not merely the first populated health card.
+                t.wait_for_function("() => Boolean(lastScan) || document.querySelector('#recordCount').textContent.startsWith('Open this file')", timeout=30000)
+                assert t.evaluate("Boolean(lastScan)"), t.inner_text("#recordCount")
+                screenshot(t, "initial")
                 assert t.locator("#autoh .tract").count() == 0
                 assert not t.locator("#recordDetails").evaluate("(el) => el.open")
                 assert t.evaluate("mapMode")== "overview"
                 assert t.evaluate("radius === null")
                 assert t.evaluate("view.length > 0 && view.every(d => map.getBounds().contains(d.point))")
-                assert "Visible map records" in t.inner_text("#overview")
-                assert "Scanned" in t.inner_text("#scanStatus")
+                assert "Visible map records" in t.locator("#overview").text_content()
+                assert "Scanned" in t.locator("#scanStatus").text_content()
                 assert t.evaluate("placeIndex.length") > 1000
                 assert t.locator("#sourceRows .sourceRow").count() == 7
                 assert t.evaluate("lastScan.rows === view.reduce((n,d)=>n+d.matches.length,0)")
-                screenshot(t, "initial")
                 checkpoint("Official AQI categories and progressive source details")
                 assert t.evaluate("aqiCategory(50).label") == "Good"
                 assert t.evaluate("aqiCategory(51).label") == "Moderate"
@@ -67,6 +70,8 @@ def main():
                 t.evaluate("restoreAQI()")
                 t.click("#modeRecords")
                 assert t.locator("#recordDetails").evaluate("(el) => el.open")
+                assert t.is_visible("#overview") and "Visible map records" in t.inner_text("#overview")
+                screenshot(t, "desktop-records")
 
                 checkpoint("Export visible records")
                 with t.expect_download(timeout=15000) as area:
@@ -179,8 +184,14 @@ def main():
                     try:
                         t.wait_for_function("() => [...document.querySelectorAll('.leaflet-tile')].some(i=>i.complete&&i.naturalWidth>0)",timeout=8000)
                         screenshot(t,"mobile-basemap")
+                        t.set_viewport_size({"width":1440,"height":940})
+                        t.wait_for_function("() => [...document.querySelectorAll('.leaflet-tile')].filter(i=>i.complete&&i.naturalWidth>0).length>=4",timeout=8000)
+                        screenshot(t,"desktop-basemap")
                     except Exception as e:
                         checkpoint("Live basemap screenshot unavailable")
+            except Exception:
+                screenshot(t, "failure-diagnostic")
+                raise
             finally:
                 b.close()
     finally:
