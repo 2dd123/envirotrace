@@ -53,3 +53,9 @@ Local six parser fixtures, Python compile and JS syntax checks passed; productio
 
 ## V10 first integration run
 Run 52621435081 imported 660 AirNow reporting areas (latest observed 2026-12-29 21:00 UTC), NOAA 4,033 reports, AQS 2025–26, TRI 2025, CDC cancer 78,815 tracts, asthma and COPD. Six parser tests and HTML build succeeded. Browser test stopped at hidden Overview text assertion before artifacts/snapshot persistence. Follow-up uses full-render completion gate, checks collapsed text content separately from expanded visible content, collects diagnostic screenshots even on failure, and attempts desktop/mobile real-basemap screenshots. Public deployment remains disabled; candidate not yet release-verified.
+
+## V10 verified test preview
+Run 52622140946 passed six parser contracts and all browser checks (overview disclosure, AQI categories and stale fixture, 4,688 visible CSV rows, map pan, city/county/ZIP, mocked address, annual concentration, health mode, distance guide, source detail, mobile drawer). Actual AirNow 660 reporting areas; latest observation 2026-12-29 21:00 UTC. All NOAA/EPA/CDC imports succeeded, NCI 2019–23 retained. Snapshot persisted df24ad2. Tested HTML artifact 18188035633; screenshots 18188325738. Real USGS tiles rendered, but mobile photo captured during fade transition and desktop edges partially loading. V10 preview retained; no public deployment.
+
+## V10.1 candidate
+Tighten phone map overlays, show explicit current-map area label, improve full year input readability and county-source separation, disable tile fade transition, and wait for real tile and tract detail render before review screenshots. Python and JS syntax checks passed; new browser regression pending. Private testing only.

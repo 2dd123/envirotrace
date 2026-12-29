@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EnviroTrace V10 • United States</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EnviroTrace V10.1 • United States</title>
 <style>LEAFCSS
 *{box-sizing:border-box}body{margin:0;color:#183a40;font:14px Arial,sans-serif;--ink:#103e42;--teal:#00796c}body,main{height:100dvh;overflow:hidden}header,.line,button,label{display:flex;align-items:center;gap:10px}header{height:66px;padding:0 24px;border-bottom:1px solid #dae3df}header b{font-size:23px;letter-spacing:-1px}header small{border-left:1px solid #cdd7d4;padding:5px 15px}small,.soft{color:#5d7477;font-size:12px;line-height:1.5}button,input,select{font:inherit;color:inherit;border:1px solid #d5dfdf;border-radius:9px;background:white;padding:10px;min-width:0}button,select,label,input[type=checkbox]{cursor:pointer}button{justify-content:center;font-weight:600}button:hover,.result:hover{background:#edf8f5}a{color:#00756a}main{height:calc(100dvh - 66px);display:flex}aside{width:338px;flex:none;padding:20px;overflow:auto;box-shadow:3px 0 14px #19353317;z-index:500}#surface{position:relative;flex:1}#map{position:absolute;inset:0;background:#dcebec}#map .leaflet-tile-pane{filter:grayscale(.82) brightness(1.05) contrast(.86);opacity:.85}.line{justify-content:space-between}.cap{font-size:11px;text-transform:uppercase;font-weight:bold;letter-spacing:1.4px;color:#536f73;margin:19px 0 10px}#q,#sub{width:100%;padding:12px;background:#f6f9f8}select{width:100%}label{padding:8px 0;font-weight:600}label small{margin-left:auto}input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px;margin:0}.dot{display:inline-block;height:10px;width:10px;border-radius:50%;flex:none}hr{border:0;border-top:1px solid #dfebea;margin:16px 0}.result{width:100%;text-align:left;justify-content:flex-start;border:none;border-bottom:1px solid #edf1ef;border-radius:0;padding:12px 2px;line-height:1.4}.result small{display:block;font-weight:400}.float{position:absolute;z-index:450;box-shadow:0 3px 18px #17353525;background:white;border-radius:12px;padding:12px 17px}#counter{top:18px;left:18px}#counter b{font-size:20px}#bar{bottom:30px;left:50%;transform:translateX(-50%);width:min(480px,94%)}#bar input{width:80px;padding:7px}#bar button,.green{background:var(--ink);color:white;border:0}#bar button:hover,.green:hover{background:#006d61}#card{right:16px;top:16px;width:min(390px,95%);max-height:calc(100% - 36px);overflow:auto;z-index:600;padding:20px}h2{letter-spacing:-.6px;margin:12px 0 6px;font-size:22px}p{line-height:1.55}.box{padding:12px;background:#eff6f4;border-radius:10px;line-height:1.6;margin:12px 0;overflow-wrap:anywhere}.box b{font-size:16px}.leaflet-control-zoom{margin:18px!important}dialog{width:min(580px,96%);border:0;padding:26px;color:inherit;border-radius:16px;max-height:85dvh}dialog::backdrop{background:#0d282d70}.x{float:right;padding:6px 10px}#mobile{display:none}summary{cursor:pointer}#reset{color:var(--teal);border:none;padding:4px}#badge{font-weight:normal;font-size:12px}.leaflet-control-attribution{font-size:10px!important}
 @media(max-width:750px){header small{display:none}header{padding:0 10px;height:58px;gap:5px}header b{font-size:18px}header button{font-size:12px;padding:8px}main{height:calc(100dvh - 58px)}#mobile{display:flex}aside{position:absolute;background:white;inset:58px 0 0;width:100%;display:none}aside.show{display:block}#bar{font-size:12px;padding:10px;gap:4px}#bar input{width:65px}#card{right:2.5%}#counter{left:9px;top:12px;padding:9px}.leaflet-control-zoom{margin:10px!important}}
@@ -52,7 +52,7 @@ header .green,.green,#bar button,.modes button.active{background:var(--accent);c
 <div id=searchLine><input id=q type=search aria-label="Search places" placeholder="City, ZIP, address or coordinates" autocomplete=off><button id=findBtn class=green onclick="findPlace()" disabled>Find</button></div>
 <p class=hint>ZIP, city and county suggestions work locally. Address lookup sends your query to the US Census geocoder only when requested.</p>
 <div id=note class=hint role=status aria-live=polite></div><div id=placeChoices aria-label="Matching places"></div>
-<div id=areaBrief aria-live=polite><section class=briefSection><div class=cap>Air quality</div><div id=aqiSummary>Loading observations…</div></section><section class=briefSection><div class=cap>Environmental records</div><div id=releaseSummary></div><button class=briefLink onclick="setMapMode('records');$('recordDetails').open=true">Explore reports ↗</button></section><section class=briefSection><div class=cap>Community health</div><div id=healthSummary></div><button class=briefLink onclick="showHealth()">Health details ↗</button></section></div><details id=recordDetails><summary>Explore source records</summary><div id=overview class=box aria-live=polite></div>
+<div class=cap id=areaLabel>Current map area</div><div id=areaBrief aria-live=polite><section class=briefSection><div class=cap>Air quality</div><div id=aqiSummary>Loading observations…</div></section><section class=briefSection><div class=cap>Environmental records</div><div id=releaseSummary></div><button class=briefLink onclick="setMapMode('records');$('recordDetails').open=true">Explore reports ↗</button></section><section class=briefSection><div class=cap>Community health</div><div id=healthSummary></div><button class=briefLink onclick="showHealth()">Health details ↗</button></section></div><details id=recordDetails><summary>Explore source records</summary><div id=overview class=box aria-live=polite></div>
 <div id=pinbox><strong>Area scan</strong><div id=scanStatus role=status>Loading bundled data…</div><button id=areaCSV hidden style="width:100%" onclick="downloadArea()"></button></div>
 <details id=sourceStatus><summary>Source freshness</summary><div id=sourceRows></div><p class=hint>Daily upstream checks are scheduled; map records update on pan and zoom. Reports and estimates have different reporting periods. These are not live exposure measurements.</p><button onclick="sources.showModal()" style="width:100%">Data sources & limitations</button></details>
 <select id=metric aria-label="Cancer incidence map" onchange="changeMap()"><option value="-1">Community health pins · Off</option><option value="0">All cancers · county rate pins</option><option value="1">Leukemia · rate</option><option value="2">Lung & bronchus · rate</option><option value="3">Liver & bile duct · rate</option></select><button id=health onclick="showHealth()">County cancer data <span>2019–23 ↗</span></button>
@@ -76,7 +76,7 @@ header .green,.green,#bar button,.modes button.active{background:var(--accent);c
 <script>LEAFJS
 </script><script>
 const $=id=>document.getElementById(id),types=['Industrial reports','Air monitors','NOAA incidents'],colors=['#007c73','#5452bd','#dc572b'],fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:7}),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\bsaint\b/g,'st').trim()
-const map=L.map('map',{zoomControl:false,minZoom:0,maxZoom:17,zoomSnap:.25,preferCanvas:true,zoomAnimation:true,maxBounds:[[-25,-215],[85,210]]})
+const map=L.map('map',{zoomControl:false,minZoom:0,maxZoom:17,zoomSnap:.25,preferCanvas:true,zoomAnimation:true,fadeAnimation:false,maxBounds:[[-25,-215],[85,210]]})
 L.control.zoom({position:'topright'}).addTo(map)
 const basemap=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{minZoom:0,attribution:'USGS The National Map',maxNativeZoom:16,noWrap:false});basemap.on('loading',()=>{$('tileStatus').hidden=true});basemap.on('tileerror',()=>{$('tileStatus').hidden=false});basemap.addTo(map)
 const marks=L.layerGroup().addTo(map),aqiLayer=L.layerGroup().addTo(map),airLayer=L.layerGroup().addTo(map),hide=()=>{if(outline)outline.remove();if(focusDot)focusDot.remove();if(contextRing){contextRing.remove();contextRing=null}$('card').hidden=true;if(countyLayer){countyLayer.remove();countyLayer=null}},closeMenu=()=>{$('side').classList.remove('show');$('mobile').textContent='Explore'}
@@ -98,7 +98,7 @@ function render(){
  else circle.bindTooltip(esc(a[0][1]))
  circle.on('click',()=>{if(n===1)detail(a[0]);else if(z<16)map.setView(pt,Math.min(z+2,16));else panel('Shared location',rows(a))})
  }
- $('recordCount').innerHTML='<b>'+fmt(view.length)+'</b> locations & events<br><small>'+fmt(F.length)+' matching filters</small>'
+ $('recordCount').innerHTML='<b>'+fmt(view.length)+'</b> locations & events<br><small class=wideCount>'+fmt(F.length)+' matching filters</small>'
  $('badge').textContent=fmt(view.length)+' results'
  for(const d of view)d.distance=map.distance(d.point,center);view.sort((a,b)=>a.distance-b.distance)
  listing();autoHealth();changeMap();changeAir();renderAQI();const counts=[0,0,0];let rows=0;for(const d of view){counts[d[0]]++;rows+=d.matches.length}
@@ -144,7 +144,7 @@ function renderAQI(){
  $('mapSignal').innerHTML=mapMode==='overview'?(highest?'<div class=signalLabel><i class=dot style="background:'+aqiCategory(highest.aqi).color+'"></i>'+esc(aqiCategory(highest.aqi).label)+' · '+highest.aqi+' AQI</div><small>Highest recent reading in view</small>':'<div class=signalLabel>AQI unavailable</div><small>No recent observations in view</small>'):'';
  $('releaseSummary').innerHTML='<b>'+fmt(view.filter(d=>d[0]===0).length)+'</b> <small>facility reports</small> · <b>'+fmt(view.filter(d=>d[0]===2).length)+'</b> <small>incident locations</small><small>Historical records, not danger ratings.</small>';
  $('aqiLegend').hidden=mapMode!=='overview';
- $('aqiLegend').innerHTML='<b>Air quality · observed AQI</b><div class=aqiScale>'+aqiScale.map(c=>'<span style="background:'+c.color+'"></span>').join('')+'</div><div class=line><small>Good</small><small>Hazardous</small></div><small>Gray = older than 3h · reporting-area reference points.</small><details><summary>AQI categories</summary>'+aqiScale.map(c=>'<div class="hrow"><i class=dot style="background:'+c.color+'"></i><span>'+esc(c.label)+'</span><b>'+c.max+'</b></div>').join('')+'<small>Numbers are category upper bounds. <a href="https://www.airnow.gov/aqi/aqi-basics/" target="_blank">EPA ↗</a></small></details>';
+ $('aqiLegend').innerHTML='<b>Air quality · observed AQI</b><div class=aqiScale>'+aqiScale.map(c=>'<span style="background:'+c.color+'"></span>').join('')+'</div><div class=line><small>Good</small><small>Hazardous</small></div><small class=legendExplanation>Gray = older than 3h · reporting-area reference points.</small><details><summary>AQI categories</summary>'+aqiScale.map(c=>'<div class="hrow"><i class=dot style="background:'+c.color+'"></i><span>'+esc(c.label)+'</span><b>'+c.max+'</b></div>').join('')+'<small>Numbers are category upper bounds. <a href="https://www.airnow.gov/aqi/aqi-basics/" target="_blank">EPA ↗</a></small></details>';
  if(mapMode!=='overview')return;
  // At national zoom, show the highest recent observation per screen cell, not a synthetic aggregate.
  const bins=new Map(),zoom=map.getZoom();
@@ -220,7 +220,7 @@ function mini(f,full){
  let h=H[f?.id]
  if(!h)return '<p>No matched registry area at this point.</p>'
  return '<div class="county"><strong>'+esc(h[0])+'</strong><div class=hint>New cases per year · 2019–23 average</div>'+titles.map((t,i)=>{
- let a=h[i+1];return '<div class="hrow"><a target="_blank" href="'+nci(i)+'">'+t+' ↗</a><b>'+(a?fmt(+a[0]):'—')+'</b></div>'+(full&&a?'<small>Rate '+a[1]+' · 95% CI '+a[2]+'–'+a[3]+'</small>':'')}).join('')+'<small>Whole county or independent city · <a href="'+nci(0)+'" target="_blank">NCI / CDC '+f.id+'</a></small></div>'
+ let a=h[i+1];return '<div class="hrow"><a target="_blank" href="'+nci(i)+'">'+t+' ↗</a><b>'+(a?fmt(+a[0]):'—')+'</b></div>'+(full&&a?'<small>Rate '+a[1]+' · 95% CI '+a[2]+'–'+a[3]+'</small>':'')}).join('')+'<small class=countySource>Whole county or independent city · <a href="'+nci(0)+'" target="_blank">NCI / CDC '+f.id+'</a></small></div>'
 }
 function tractInfo(t,full){
  if(!t)return '<small>No matching neighborhood estimate.</small>'
@@ -522,5 +522,21 @@ aside{width:323px;padding:22px 20px;box-shadow:none}
  #counter{max-width:190px}
  #airLegend{top:84px}
  #card{top:13%;max-height:85%}
+}
+
+/* Mobile map refinement: compact summary and fully readable year fields. */
+#areaLabel{margin:16px 0 6px}#areaBrief{margin-top:0}
+.countySource{display:block;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+#bar input[type=number]{appearance:textfield;-moz-appearance:textfield;font-variant-numeric:tabular-nums}
+#bar input::-webkit-inner-spin-button,#bar input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@media(max-width:750px){
+ #counter{max-width:186px;padding:9px 10px}
+ #counter .wideCount{display:none}
+ #mapPlace{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:165px}
+ #aqiLegend{bottom:155px;max-width:150px}
+ #aqiLegend .legendExplanation{font-size:9px;line-height:1.25}
+ #mobileHealth{bottom:128px;right:10px;left:auto;max-width:145px}
+ #bar input{width:58px;text-align:center;padding:7px 4px}
+ #bar strong{font-size:11px}
 }
 </style></html>

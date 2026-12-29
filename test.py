@@ -170,6 +170,7 @@ def main():
                 assert not t.is_visible("#side")
                 assert "detroit" in t.inner_text("#mapPlace").lower()
                 t.click("#mobileHealth")
+                t.wait_for_function("() => !!document.querySelector('#trinfo')?.textContent",timeout=15000)
                 assert t.is_visible("#card")
                 assert "Area health" in t.inner_text("#card")
                 screenshot(t, "mobile-health")
@@ -182,10 +183,10 @@ def main():
                     t.unroute("https://basemap.nationalmap.gov/**")
                     t.evaluate("() => { basemap.redraw(); }")
                     try:
-                        t.wait_for_function("() => [...document.querySelectorAll('.leaflet-tile')].some(i=>i.complete&&i.naturalWidth>0)",timeout=8000)
+                        t.wait_for_function("() => !basemap.isLoading() && [...document.querySelectorAll('.leaflet-tile')].filter(i=>i.complete&&i.naturalWidth>0).length>=4",timeout=12000)
                         screenshot(t,"mobile-basemap")
                         t.set_viewport_size({"width":1440,"height":940})
-                        t.wait_for_function("() => [...document.querySelectorAll('.leaflet-tile')].filter(i=>i.complete&&i.naturalWidth>0).length>=4",timeout=8000)
+                        t.wait_for_function("() => !basemap.isLoading() && [...document.querySelectorAll('.leaflet-tile')].filter(i=>i.complete&&i.naturalWidth>0).length>=4",timeout=12000)
                         screenshot(t,"desktop-basemap")
                     except Exception as e:
                         checkpoint("Live basemap screenshot unavailable")
