@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EnviroTrace V10.1 • United States</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EnviroTrace V10.2 • United States</title>
 <style>LEAFCSS
 *{box-sizing:border-box}body{margin:0;color:#183a40;font:14px Arial,sans-serif;--ink:#103e42;--teal:#00796c}body,main{height:100dvh;overflow:hidden}header,.line,button,label{display:flex;align-items:center;gap:10px}header{height:66px;padding:0 24px;border-bottom:1px solid #dae3df}header b{font-size:23px;letter-spacing:-1px}header small{border-left:1px solid #cdd7d4;padding:5px 15px}small,.soft{color:#5d7477;font-size:12px;line-height:1.5}button,input,select{font:inherit;color:inherit;border:1px solid #d5dfdf;border-radius:9px;background:white;padding:10px;min-width:0}button,select,label,input[type=checkbox]{cursor:pointer}button{justify-content:center;font-weight:600}button:hover,.result:hover{background:#edf8f5}a{color:#00756a}main{height:calc(100dvh - 66px);display:flex}aside{width:338px;flex:none;padding:20px;overflow:auto;box-shadow:3px 0 14px #19353317;z-index:500}#surface{position:relative;flex:1}#map{position:absolute;inset:0;background:#dcebec}#map .leaflet-tile-pane{filter:grayscale(.82) brightness(1.05) contrast(.86);opacity:.85}.line{justify-content:space-between}.cap{font-size:11px;text-transform:uppercase;font-weight:bold;letter-spacing:1.4px;color:#536f73;margin:19px 0 10px}#q,#sub{width:100%;padding:12px;background:#f6f9f8}select{width:100%}label{padding:8px 0;font-weight:600}label small{margin-left:auto}input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px;margin:0}.dot{display:inline-block;height:10px;width:10px;border-radius:50%;flex:none}hr{border:0;border-top:1px solid #dfebea;margin:16px 0}.result{width:100%;text-align:left;justify-content:flex-start;border:none;border-bottom:1px solid #edf1ef;border-radius:0;padding:12px 2px;line-height:1.4}.result small{display:block;font-weight:400}.float{position:absolute;z-index:450;box-shadow:0 3px 18px #17353525;background:white;border-radius:12px;padding:12px 17px}#counter{top:18px;left:18px}#counter b{font-size:20px}#bar{bottom:30px;left:50%;transform:translateX(-50%);width:min(480px,94%)}#bar input{width:80px;padding:7px}#bar button,.green{background:var(--ink);color:white;border:0}#bar button:hover,.green:hover{background:#006d61}#card{right:16px;top:16px;width:min(390px,95%);max-height:calc(100% - 36px);overflow:auto;z-index:600;padding:20px}h2{letter-spacing:-.6px;margin:12px 0 6px;font-size:22px}p{line-height:1.55}.box{padding:12px;background:#eff6f4;border-radius:10px;line-height:1.6;margin:12px 0;overflow-wrap:anywhere}.box b{font-size:16px}.leaflet-control-zoom{margin:18px!important}dialog{width:min(580px,96%);border:0;padding:26px;color:inherit;border-radius:16px;max-height:85dvh}dialog::backdrop{background:#0d282d70}.x{float:right;padding:6px 10px}#mobile{display:none}summary{cursor:pointer}#reset{color:var(--teal);border:none;padding:4px}#badge{font-weight:normal;font-size:12px}.leaflet-control-attribution{font-size:10px!important}
 @media(max-width:750px){header small{display:none}header{padding:0 10px;height:58px;gap:5px}header b{font-size:18px}header button{font-size:12px;padding:8px}main{height:calc(100dvh - 58px)}#mobile{display:flex}aside{position:absolute;background:white;inset:58px 0 0;width:100%;display:none}aside.show{display:block}#bar{font-size:12px;padding:10px;gap:4px}#bar input{width:65px}#card{right:2.5%}#counter{left:9px;top:12px;padding:9px}.leaflet-control-zoom{margin:10px!important}}
@@ -92,19 +92,25 @@ function render(){
  view=F.filter(d=>b.contains(d.point))
  for(let d of view){if(mapMode==="health"||(mapMode==="overview"&&d[0]===1))continue;let p=map.project(d.point),k=z>=16?d.point.join():[Math.floor(p.x/size),Math.floor(p.y/size)].join();if(!bins.has(k))bins.set(k,[]);bins.get(k).push(d)}
  for(let a of bins.values()){
- let n=a.length,pt=n===1?a[0].point:L.latLngBounds(a.map(d=>d.point)).getCenter(),color=mapMode==='overview'?'#63778b':a.every(d=>d[0]===a[0][0])?colors[a[0][0]]:'#183f50'
+ let n=a.length,pt=n===1?a[0].point:L.latLngBounds(a.map(d=>d.point)).getCenter(),color=mapMode==='overview'?(a.every(d=>d[0]===0)?'#247d81':a.every(d=>d[0]===2)?'#42658d':'#63778b'):a.every(d=>d[0]===a[0][0])?colors[a[0][0]]:'#183f50'
  let circle=L.circleMarker(pt,{bubblingMouseEvents:false,radius:mapMode==='overview'?(n===1?4:n<10?9:13):(n===1?6:n<10?13:n<100?16:20),weight:1.5,color:'white',fillColor:color,fillOpacity:mapMode==='overview'?.72:.94}).addTo(marks)
  if(n>1)circle.bindTooltip(fmt(n),{permanent:true,direction:'center',className:'num',opacity:1})
  else circle.bindTooltip(esc(a[0][1]))
- circle.on('click',()=>{if(n===1)detail(a[0]);else if(z<16)map.setView(pt,Math.min(z+2,16));else panel('Shared location',rows(a))})
+ circle.on('click',()=>{if(n===1)detail(a[0]);else showCluster(a,pt,z)})
  }
- $('recordCount').innerHTML='<b>'+fmt(view.length)+'</b> locations & events<br><small class=wideCount>'+fmt(F.length)+' matching filters</small>'
+ $('recordCount').innerHTML=mapMode==='health'?'<b>Community health</b><br><small>County rate reference points</small>':'<b>'+fmt(mapMode==='overview'?view.filter(d=>d[0]!==1).length:view.length)+'</b> '+(mapMode==='overview'?'historical locations':'locations & events')+'<br><small class=wideCount>'+fmt(F.length)+' matching filters</small>'+(mapMode==='overview'?'<small class=recordKey><i class=dot style="background:#247d81"></i> Facilities <i class=dot style="background:#42658d"></i> Incidents<br>Tap groups to explore</small>':'')
  $('badge').textContent=fmt(view.length)+' results'
  for(const d of view)d.distance=map.distance(d.point,center);view.sort((a,b)=>a.distance-b.distance)
  listing();autoHealth();changeMap();changeAir();renderAQI();const counts=[0,0,0];let rows=0;for(const d of view){counts[d[0]]++;rows+=d.matches.length}
  $('overview').innerHTML='<strong>Visible map records</strong>'+types.map((t,i)=>'<div class=hrow>'+t+'<b>'+fmt(counts[i])+'</b></div>').join('')+'<small>'+fmt(rows)+' source rows · reporting locations, not a risk score.</small>';$('areaCSV').hidden=false;$('areaCSV').disabled=!view.length;$('areaCSV').textContent='Export visible CSV · '+fmt(rows)+' rows'
  lastScan={time:new Date(),ms:performance.now()-began,rows};$('scanStatus').textContent='Scanned '+lastScan.time.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · '+Math.round(lastScan.ms)+' ms · '+fmt(rows)+' rows. Updates as you pan.'
  $('mapPlace').textContent=lastSearch&&map.distance(center,lastSearch.point)<5000?lastSearch.label:''
+}
+function showCluster(records,point,zoom){
+ closeMenu();hide();const groups=types.map((name,i)=>[name,records.filter(d=>d[0]===i).length]).filter(x=>x[1]);const p=L.latLng(point);
+ const summary='<div class=box><b>'+fmt(records.length)+' reporting locations</b>'+groups.map(([name,n])=>'<div class=hrow>'+esc(name)+'<b>'+fmt(n)+'</b></div>').join('')+'<small>Grouped by map proximity, not contamination or exposure. Select any location for its source records.</small></div>';
+ const sorted=[...records].sort((a,b)=>map.distance(a.point,p)-map.distance(b.point,p));
+ panel('Explore reported locations',summary+'<button class=green id=clusterZoom onclick="hide();map.setView(['+p.lat+','+p.lng+'],'+Math.min(zoom+2,16)+')">Zoom into these records</button><div class=cap>Locations in this group</div>'+rows(sorted.slice(0,20))+(sorted.length>20?'<p class=hint>Showing 20 of '+fmt(sorted.length)+'. Zoom in to explore the rest.</p>':''));
 }
 function years(d){return d[0]===2?d[6]:[...new Set(d.matches.map(r=>r.at(-1)))].join(', ')}
 function rows(a){return a.map(d=>'<button class=result onclick="detail(D['+d.id+'])"><i class=dot style="background:'+colors[d[0]]+'"></i><span>'+esc(d[1])+'<small>'+d[3]+' · '+years(d)+' · '+types[d[0]]+(radius?' · '+(map.distance(radius,d.point)/1609.344).toFixed(2)+' mi':'')+'</small></span></button>').join('')}
@@ -140,7 +146,7 @@ function renderAQI(){
  const visible=airNow.filter(a=>(!$('state').value||a.state===$('state').value)&&map.getBounds().contains([a.lat,a.lon])),recent=visible.filter(aqiRecent);
  const box=$('aqiSummary');const highest=[...recent].sort((a,b)=>b.aqi-a.aqi)[0];
  if(highest){const c=aqiCategory(highest.aqi);box.innerHTML='<div class=signalLabel><i class=dot style="background:'+c.color+'"></i>'+esc(c.label)+'</div><b>'+highest.aqi+' <small>AQI</small></b><small>Highest of '+recent.length+' recent reporting areas in view · '+esc(highest.name)+'</small>'}
- else box.innerHTML='<div class=signalLabel>Latest AQI unavailable</div><small>'+(visible.length?'Only older observations in view; open a marker for its timestamp.':'No recent reporting-area observations in view.')+' <a href="https://www.airnow.gov/" target="_blank" rel="noopener">AirNow ↗</a></small>';
+ else box.innerHTML='<div class=signalLabel>Latest AQI unavailable</div><small>'+(visible.length?'Only older observations in view; open a marker for its timestamp.':'No recent reporting-area observations in view. This does not mean the air is clean.')+' <a href="https://www.airnow.gov/" target="_blank" rel="noopener">AirNow ↗</a></small>';
  $('mapSignal').innerHTML=mapMode==='overview'?(highest?'<div class=signalLabel><i class=dot style="background:'+aqiCategory(highest.aqi).color+'"></i>'+esc(aqiCategory(highest.aqi).label)+' · '+highest.aqi+' AQI</div><small>Highest recent reading in view</small>':'<div class=signalLabel>AQI unavailable</div><small>No recent observations in view</small>'):'';
  $('releaseSummary').innerHTML='<b>'+fmt(view.filter(d=>d[0]===0).length)+'</b> <small>facility reports</small> · <b>'+fmt(view.filter(d=>d[0]===2).length)+'</b> <small>incident locations</small><small>Historical records, not danger ratings.</small>';
  $('aqiLegend').hidden=mapMode!=='overview';
@@ -230,11 +236,11 @@ function tractInfo(t,full){
 }
 function healthSignal(value,i=0){
  const n=Number(value),q=healthBreaks[i];if(!q||value==null||value===''||!Number.isFinite(n))return {label:'Rate unavailable',color:'#8796a3'}
- return n<q[0]?{label:'Lower quarter',color:'#bcb0df'}:n>=q[1]?{label:'Upper quarter',color:'#55369c'}:{label:'Middle half',color:'#8b71bf'}
+ return n<q[0]?{label:'Lower quarter of reported county rates',color:'#bcb0df'}:n>=q[1]?{label:'Upper quarter of reported county rates',color:'#55369c'}:{label:'Middle half of reported county rates',color:'#8b71bf'}
 }
 function autoHealth(){
  const f=map.getZoom()>=8?locateCounty(map.getCenter()):null,h=H[f?.id],v=h?.[1];
- $('mini').hidden=true;$('mobileHealth').textContent=h?'Community health ↗':'Explore health ↗';
+ $('mini').hidden=true;$('mobileHealth').textContent=h?'Health details ↗':'Explore health ↗';
  $('autoh').innerHTML='<button id=healthDetail onclick="showHealth()" style="width:100%">Open tract & county data ↗</button>';
  if(h&&v){const signal=healthSignal(v[1]);$('healthSummary').innerHTML='<div class="signalLabel"><i class=dot style="background:'+signal.color+'"></i>'+esc(signal.label)+'</div><b>'+esc(v[1])+' <small>/ 100k / year</small></b><small>'+esc(h[0])+' · 2019–23 cancer incidence</small>'}
  else $('healthSummary').innerHTML='<small>Zoom to a community for county rates.</small>';
@@ -539,4 +545,12 @@ aside{width:323px;padding:22px 20px;box-shadow:none}
  #bar input{width:58px;text-align:center;padding:7px 4px}
  #bar strong{font-size:11px}
 }
+
+/* Plain-language record navigation and concise map key. */
+.recordKey{display:block;margin-top:4px;line-height:1.3}
+.recordKey .dot{width:7px;height:7px;margin-left:2px}
+#card #clusterZoom{width:100%;margin:8px 0 16px}
+#card .result{padding:10px 2px}
+#healthSummary .signalLabel{font-size:13px;line-height:1.3}
+@media(max-width:750px){.recordKey{font-size:10px}.recordKey br{display:none}#counter .recordKey{max-width:165px}}
 </style></html>

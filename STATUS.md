@@ -59,3 +59,9 @@ Run 52622140946 passed six parser contracts and all browser checks (overview dis
 
 ## V10.1 candidate
 Tighten phone map overlays, show explicit current-map area label, improve full year input readability and county-source separation, disable tile fade transition, and wait for real tile and tract detail render before review screenshots. Python and JS syntax checks passed; new browser regression pending. Private testing only.
+
+## V10.1 verified preview
+Run 52622753636 succeeded, including all browser regression and six parser tests; artifacts 18188181780 (HTML) and 18186988336 (screenshots). Real USGS tiles fully rendered in desktop and phone viewport examples; phone year fields are readable. AirNow 660 reporting areas, latest observation 21:00 UTC; NOAA, TRI, AQS and CDC cancer succeeded, asthma refreshed and prior COPD retained. Registry 2019–23 unchanged. Snapshot persisted at 7652440. Delivered exact interactive HTML and representative screenshots for owner review. Public deployment remains disabled.
+
+## V10.2 interactive usability candidate
+Overview record-group clicks now open a plain-language summary, direct source locations and optional zoom, instead of forcing zoom. Soft separate facility/incident colors describe record types, not danger; active overview count reflects visible historical locations. Community health comparison explicitly describes reported county rates. Missing AQI states do not imply clean air. New group-click regression and screenshot; Python/JS syntax checks passed, browser regression pending. Preserve V10.1 as tested fallback. Testing only.

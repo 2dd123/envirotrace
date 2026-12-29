@@ -57,6 +57,14 @@ def main():
                 assert t.evaluate("placeIndex.length") > 1000
                 assert t.locator("#sourceRows .sourceRow").count() == 7
                 assert t.evaluate("lastScan.rows === view.reduce((n,d)=>n+d.matches.length,0)")
+                checkpoint("Map group opens source summary without extra zoom")
+                t.evaluate("() => { const group=marks.getLayers().find(m=>m.getTooltip()?.options.permanent); if(!group) throw Error('No grouped records in default map'); group.fire('click'); }")
+                assert t.is_visible("#card")
+                assert "Explore reported locations" in t.inner_text("#card")
+                assert t.locator("#card .result").count() > 0
+                assert t.is_visible("#clusterZoom")
+                screenshot(t,"record-group")
+                t.click("#card .x")
                 checkpoint("Official AQI categories and progressive source details")
                 assert t.evaluate("aqiCategory(50).label") == "Good"
                 assert t.evaluate("aqiCategory(51).label") == "Moderate"
