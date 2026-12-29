@@ -351,7 +351,7 @@ function findPlace(){
  if(/^\d{5}$/.test(raw)){$('note').textContent='No matching bundled ZIP area. Try a city or coordinates.';return}
  const {exact,partial}=placeMatches(raw)
  if(exact.length===1){const x=exact[0];choosePlace(x.point,x.label+' · '+x.kind,x.zoom);return}
- if(partial.length){presentChoices(partial,partial.length>12?'Multiple matches. Add a state to narrow the list.':'Select the intended place.',true);return}
+ if(partial.length){presentChoices(partial,partial.length>12?'Multiple matches for '+raw+'. Add a state to narrow the list.':'Select the intended place for '+raw+'.',true);return}
  presentChoices([], 'No matching local place. For a street address, select online lookup.',true)
 }
 async function lookupAddress(){
