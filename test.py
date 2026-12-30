@@ -47,6 +47,11 @@ def main():
                 t.wait_for_function("() => Boolean(lastScan) || document.querySelector('#recordCount').textContent.startsWith('Open this file')", timeout=30000)
                 assert t.evaluate("Boolean(lastScan)"), t.inner_text("#recordCount")
                 screenshot(t, "initial")
+                assert not t.is_visible("#bar")
+                t.click("#dates")
+                assert t.is_visible("#start")
+                t.keyboard.press("Escape")
+                assert not t.is_visible("#bar")
                 checkpoint("USGS overlay is off by default and resets after a failed request")
                 assert not t.is_checked("#waterToggle")
                 hydro=[]
