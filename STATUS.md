@@ -86,3 +86,5 @@ V12 passed run 52818947272 and owner-only preview deployed. V13 data check for C
 V13 data preflight imported 78,815 general health estimates and 352 Missouri cleanup polygons. Added map/imagery, water zoom and legacy NHD fallback, Brownfields groups, state outlines and tract summary. Check UI tests, including fallback and actual imagery, before private preview.
 
 V14 custom circle, square and polygon selectors with all-layer reports, CSV and GeoJSON boundary downloads. Health figures for intersecting areas remain distinct. V13 diagnostics loaded imagery and state/EPA points but test returned a cyclic marker. Corrected test callback. Verify new interactions before private review.
+
+V14 passed 52823749544 incl. selection, spatial CSV counts and closed GeoJSON. Screens show zoom competing with desktop Close and mobile sticky button covering summary. V14.1 isolates report scrolling, hides zoom under cards, adds phone selection test. Check and deploy privately after success.
