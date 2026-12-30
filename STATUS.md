@@ -90,3 +90,5 @@ V14 custom circle, square and polygon selectors with all-layer reports, CSV and 
 V14 passed 52823749544 incl. selection, spatial CSV counts and closed GeoJSON. Screens show zoom competing with desktop Close and mobile sticky button covering summary. V14.1 isolates report scrolling, hides zoom under cards, adds phone selection test. Check and deploy privately after success.
 
 V14.1 passed 52824212649 with mobile drawing, scrolling and zoom fixes. V14.2 adds consistent CSV sort order, separate record-point and boundary GeoJSON, and download parity assertions. Verify final screenshots and deploy only to owner preview.
+
+V14.2 passed run 52827683108. Sample export verified 3,995 CSV rows, 3,030 matching GeoJSON points and one selection boundary. Reviewed desktop/mobile reports, imagery and older USGS NHD fallback. Tested JS preserved across three assets, syntax checked and owner-only preview updated. No public deployment. Area CSV provides selected source fields; GIS exports exclude underlying tract and cleanup polygons. Next: review field feedback and water service reliability.
