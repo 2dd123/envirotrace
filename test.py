@@ -31,12 +31,12 @@ def main():
         def check_profile(pair):
             url,term=pair
             try:
-                with urllib.request.urlopen(url,timeout=10) as page:
+                with urllib.request.urlopen(url,timeout=18) as page:
                     html=page.read(900000).decode("utf8","replace")
                     checkpoint(f"Profile {term}: {page.status} {page.url[:130]} match={term.lower() in html.lower()} title={re.findall('<title>(.*?)</title>',html,re.I)[:1]}")
             except Exception as e: checkpoint(f"Profile {term}: {e}")
         with ThreadPoolExecutor(4) as pool:
-            list(pool.map(check_profile,[("https://ofmpub.epa.gov/apex/cimc/f?p=CIMC:31::::Y,31,0:P31_ID:135202","Lunt"),("https://cumulis.epa.gov/supercpad/cursites/csitinfo.cfm?id=0100550","Nuclear Metals"),("https://incidentnews.noaa.gov/incident/11246","Manchester")]))
+            list(pool.map(check_profile,[("https://geopub.epa.gov/ArcGIS/rest/services/EMEF/efpoints/MapServer/5/query?where=pgm_sys_id%3D%27135202%27&outFields=*&returnGeometry=false&f=html","LUNT SILVERSMITH"),("https://ofmpub.epa.gov/apex/cimc/f?p=CIMC:31::::Y,31,0:P31_ID:135202","Lunt"),("https://cumulis.epa.gov/supercpad/cursites/csitinfo.cfm?id=0100550","Nuclear Metals"),("https://incidentnews.noaa.gov/incident/11246","Manchester")]))
     server = ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
@@ -101,6 +101,21 @@ def main():
                 screenshot(t,"imagery-sites")
                 t.evaluate("() => {brownPins.getLayers().find(m=>!m.getTooltip()?.options.permanent).fire('click')}")
                 assert t.is_visible("#siteCheck")
+                t.locator("#card .locateBtn").first.click()
+                assert t.is_visible("#backReport") and t.evaluate("map.getZoom()===16")
+                assert "query=" in t.get_attribute("#externalPlace","href")
+                assert t.evaluate("map.distance(map.getCenter(),peekState.pin.getLatLng())<5")
+                screenshot(t,"place-focus")
+                t.click("#backReport")
+                assert t.is_visible("#siteCheck")
+                t.click("#card .x")
+                t.click("#layerBtn")
+                t.check("#superToggle")
+                t.evaluate("() => {const a=cleanup.superfund[0];map.setView([a[0],a[1]],13,{animate:false});repaintSites();superPins.getLayers()[0].fire('click')}")
+                assert "Superfund" in t.inner_text("#card")
+                t.locator("#card .locateBtn").first.click()
+                assert t.is_visible("#placeName")
+                t.click("#backReport")
                 t.click("#card .x")
                 t.route("https://basemap.nationalmap.gov/**",lambda route:route.abort())
                 t.click("#reset")
@@ -278,7 +293,6 @@ def main():
                 t.click("#reset")
 
                 checkpoint("Mobile layout and health panel")
-                t.click("#theme")
                 t.set_viewport_size({"width": 390, "height": 844})
                 t.wait_for_timeout(350)
                 screenshot(t, "mobile-map")
@@ -300,6 +314,11 @@ def main():
                 assert t.is_visible("#fullReport")
                 assert t.evaluate("() => {const r=$('fullReport').getBoundingClientRect();return r.bottom<=innerHeight && r.width>160}")
                 screenshot(t,"mobile-quick")
+                t.locator("#quickLabel .locateBtn").click()
+                assert t.is_visible("#backReport")
+                screenshot(t,"mobile-locate")
+                t.click("#backReport")
+                assert t.is_visible("#fullReport")
                 t.click("#fullReport")
                 assert t.is_visible("#evidence")
                 t.click("#card .x")

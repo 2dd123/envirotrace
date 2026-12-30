@@ -94,3 +94,5 @@ V14.1 passed 52824212649 with mobile drawing, scrolling and zoom fixes. V14.2 ad
 V14.2 passed run 52827683108. Sample export verified 3,995 CSV rows, 3,030 matching GeoJSON points and one selection boundary. Reviewed desktop/mobile reports, imagery and older USGS NHD fallback. Tested JS preserved across three assets, syntax checked and owner-only preview updated. No public deployment. Area CSV provides selected source fields; GIS exports exclude underlying tract and cleanup polygons. Next: review field feedback and water service reliability.
 
 V15 preflight: dark default retaining explicit preferences, sample official link diagnostics. Hold preview until location navigation and mobile review pass.
+
+V15 candidate: default dark theme, map focus and return for reports, source table and area results, EPA lookup by ID, Superfund toggle, compact search and air-first information. Validate representative agency links, mobile/desktop location navigation and exports before owner-only preview.
