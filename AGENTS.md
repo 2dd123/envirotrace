@@ -1,6 +1,6 @@
 # EnviroTrace project instructions
 
-Read STATUS.md and check the current Git history before starting. Public deployment is on hold during testing. Do not publish to GitHub Pages or other hosts until the owner explicitly approves release; verify a live URL only after approval. Keep unrelated sites untouched.
+Read STATUS.md and check the current Git history before starting. Public deployment is on hold during testing. Do not publish to GitHub Pages or publicly release anything until the owner explicitly approves release. The owner has authorized an account-restricted ChatGPT Site preview exclusively for interactive testing. It must remain owner-only; verify access policy before updating it and never change its audience. Keep unrelated sites untouched.
 
 At each meaningful milestone and before ending a development run, update STATUS.md with the latest working build, changes, tests, limitations and next task. Save partial progress early so an interruption loses as little work as possible. Commit and sync project updates to GitHub when authorized. Keep the public notes technical and exclude private details, conversations and personal search locations.
 
