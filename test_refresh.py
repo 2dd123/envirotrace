@@ -51,6 +51,15 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual(out[0]["pollutant"],"PM2.5")
         self.assertEqual(out[0]["observed"],"2019-05-29T03:00:00+00:00")
         self.assertEqual(parse_airnow(base.encode(),STATES,timestamp+dt.timedelta(days=2)),[])
+    def test_cleanup_points(self):
+        import json
+        from unittest.mock import patch
+        from refresh_sources import cleanup_points
+        sample={"OBJECTID":1,"latitude":38.6,"longitude":-90.2,"pgm_sys_id":"MO123","state_code":"MO","primary_name":"Sample","profile_url":"https://example.org/"}
+        payload=json.dumps({"features":[{"attributes":sample},{"attributes":dict(sample,latitude=99)}]}).encode()
+        with patch("refresh_sources.fetch",return_value=payload),patch("refresh_sources.npl_dates",return_value={"MO123":["Deleted","03/01/2020"]}),patch("refresh_sources.validate",side_effect=lambda data,*args:data):
+            self.assertEqual(cleanup_points("superfund",STATES),[[38.6,-90.2,"Sample","MO123","Deleted","03/01/2020","","MO"]])
+            self.assertEqual(cleanup_points("brownfields",STATES)[0][4],"ACRES property")
     def test_fail_closed(self):
         with self.assertRaises(ValueError):validate([],100,"source")
         self.assertEqual(keep_years([[1,"","","",0,0,"2024",[]],[1,"","","",0,0,"2025",[]]],[[1,"","","",0,0,"2025",["new"]]])[0][6],"2024")

@@ -55,7 +55,7 @@ def main():
                 assert "Visible map records" in t.locator("#overview").text_content()
                 assert "Scanned" in t.locator("#scanStatus").text_content()
                 assert t.evaluate("placeIndex.length") > 1000
-                assert t.locator("#sourceRows .sourceRow").count() == 7
+                assert t.locator("#sourceRows .sourceRow").count() == 9
                 assert t.evaluate("lastScan.rows === view.reduce((n,d)=>n+d.matches.length,0)")
                 checkpoint("Map group opens source summary without extra zoom")
                 t.evaluate("() => { const group=marks.getLayers().find(m=>m.getTooltip()?.options.permanent); if(!group) throw Error('No grouped records in default map'); group.fire('click'); }")
@@ -124,6 +124,7 @@ def main():
                 t.locator(".place-result").first.click()
                 assert abs(t.evaluate("map.getCenter().lat")-42.33)<.02
                 t.evaluate("() => { map.setView([38.64,-90.22],10,{animate:false}); }")
+                t.evaluate("hide()")
                 checkpoint("Air concentration bubbles")
                 t.select_option("#airMetric","pm25")
                 t.select_option("#airYear","2024")
@@ -143,6 +144,12 @@ def main():
                 t.press("#q", "Enter")
                 t.fill("#sub", "benzene")
                 t.locator(".result").filter(has_text="Jd Streett").first.click()
+                assert t.is_visible("#fullReport") and not t.is_visible("#trinfo")
+                t.select_option("#radiusChoice","5")
+                assert t.evaluate("rangeMiles") == 5
+                screenshot(t,"quick-record")
+                t.click("#fullReport")
+                assert t.is_visible("#evidence")
                 t.wait_for_selector("#trinfo .tract")
                 screenshot(t, "source")
                 checkpoint("Optional distance guide")
@@ -177,6 +184,11 @@ def main():
                 t.locator(".place-result").first.click()
                 assert not t.is_visible("#side")
                 assert "detroit" in t.inner_text("#mapPlace").lower()
+                assert t.is_visible("#fullReport")
+                screenshot(t,"mobile-quick")
+                t.click("#fullReport")
+                assert t.is_visible("#evidence")
+                t.click("#card .x")
                 t.click("#mobileHealth")
                 t.wait_for_function("() => !!document.querySelector('#trinfo')?.textContent",timeout=15000)
                 assert t.is_visible("#card")
