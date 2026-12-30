@@ -36,7 +36,7 @@ def main():
                     checkpoint(f"Profile {term}: {page.status} {page.url[:130]} match={term.lower() in html.lower()} title={re.findall('<title>(.*?)</title>',html,re.I)[:1]}")
             except Exception as e: checkpoint(f"Profile {term}: {e}")
         with ThreadPoolExecutor(4) as pool:
-            list(pool.map(check_profile,[("https://geopub.epa.gov/ArcGIS/rest/services/EMEF/efpoints/MapServer/5/query?where=pgm_sys_id%3D%27135202%27&outFields=*&returnGeometry=false&f=html","LUNT SILVERSMITH"),("https://ofmpub.epa.gov/apex/cimc/f?p=CIMC:31::::Y,31,0:P31_ID:135202","Lunt"),("https://cumulis.epa.gov/supercpad/cursites/csitinfo.cfm?id=0100550","Nuclear Metals"),("https://incidentnews.noaa.gov/incident/11246","Manchester")]))
+            list(pool.map(check_profile,[("https://geopub.epa.gov/ArcGIS/rest/services/EMEF/efpoints/MapServer/5/query?where=pgm_sys_id%3D%27135202%27&outFields=*&returnGeometry=false&f=html","LUNT SILVERSMITH"),("https://ordspub.epa.gov/ords/cimc/f?p=CIMC:31::::Y,31,0:P31_ID:135202","Lunt"),("https://cumulis.epa.gov/supercpad/cursites/csitinfo.cfm?id=0100550","Nuclear Metals"),("https://incidentnews.noaa.gov/incident/11246","Manchester")]))
     server = ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
@@ -112,7 +112,7 @@ def main():
                 t.click("#layerBtn")
                 t.check("#superToggle")
                 t.evaluate("() => {const a=cleanup.superfund[0];map.setView([a[0],a[1]],13,{animate:false});repaintSites();superPins.getLayers()[0].fire('click')}")
-                assert "Superfund" in t.inner_text("#card")
+                assert "epa superfund" in t.inner_text("#card").lower() and "EPA ID" in t.inner_text("#card")
                 t.locator("#card .locateBtn").first.click()
                 assert t.is_visible("#placeName")
                 t.click("#backReport")
@@ -280,6 +280,10 @@ def main():
 
                 checkpoint("Filtered source CSV")
                 t.click("#card .green")
+                t.click("#viewerLocate")
+                assert t.is_visible("#placeBar")
+                t.click("#backReport")
+                assert t.is_visible("#viewerBox")
                 t.fill("#vq", "2023")
                 assert t.locator("body.dark").count()
                 with t.expect_download(timeout=15000) as dl:
