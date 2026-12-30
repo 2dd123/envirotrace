@@ -677,7 +677,9 @@ header #theme:before{content:'☾'}body.dark header #theme:before{content:'☀'}
 #surface #mobileHealth{bottom:88px;font-size:13px;min-height:42px}
 #surface #aqiLegend{bottom:88px;max-width:160px;padding:10px}
 #surface #card{left:6px;right:6px;width:auto;max-height:87%;top:auto;bottom:6px;padding:16px}
-#surface:has(#card:not([hidden])) #counter{visibility:hidden}
+#surface:has(#card:not([hidden])) #counter>:not(#mapPlace){display:none!important}
+#surface:has(#card:not([hidden])) #counter:has(#mapPlace:empty){display:none}
+#surface:has(#card:not([hidden])) #mapPlace{display:block;max-width:174px;font-size:12px}
 }
 @media(max-width:370px){header>svg,#bar strong{display:none}header b{font-size:16px}header #mobile{font-size:13px}#surface #mobileHealth{max-width:118px}#mapModes button{font-size:12px}}
 </style></html>

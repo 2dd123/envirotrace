@@ -278,7 +278,7 @@ def npl_dates():
     for status,path in NPL_FILES.items():
         try:
             data=fetch("https://www.epa.gov/system/files/other-files/"+path+".txt")
-            rows=list(csv.reader(io.StringIO(data.decode("cp1252",errors="replace"))))
+            rows=list(csv.reader(io.StringIO(data.decode("cp1252",errors="replace"),newline="")))
             if "DATE" not in rows[0][6]: raise ValueError("date column changed")
             for row in rows[1:]:
                 if len(row)>6: result[row[0].strip().upper()]=[status,row[6]]
