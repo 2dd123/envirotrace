@@ -82,3 +82,5 @@ V12 UI: compact mode and date controls, mobile contrast, legible grouped locatio
 V12 review fix: preserve selected place label above phone summary. Parse CR-only EPA NPL rows via universal newlines. First V12 CI showed USGS overlay loaded, phone label hidden, CDC refresh issues. Rerun and check screenshots before review.
 
 V12 passed run 52818947272 and owner-only preview deployed. V13 data check for CDC GHLTH and Missouri E-Start site boundaries. Verify data coverage, file sizes and browser tests before next private preview. Never publish publicly.
+
+V13 data preflight imported 78,815 general health estimates and 352 Missouri cleanup polygons. Added map/imagery, water zoom and legacy NHD fallback, Brownfields groups, state outlines and tract summary. Check UI tests, including fallback and actual imagery, before private preview.

@@ -40,20 +40,20 @@ jobs:
         env:
           ENVIROTRACE_SCREENSHOTS: '1'
         run: timeout --kill-after=10s 180s python -u test.py
-      - run: cp EnviroTrace-v5.html EnviroTrace-v12-preview.html
+      - run: cp EnviroTrace-v5.html EnviroTrace-v13-preview.html
       - run: |
           python -c 'import json; print(json.dumps(json.load(open("source_updates.json")).get("status",{}),indent=2))' > source-status.json
       - uses: actions/upload-artifact@v4
         with:
-          name: EnviroTrace-v12-tested-preview
+          name: EnviroTrace-v13-tested-preview
           path: |
-            EnviroTrace-v12-preview.html
+            EnviroTrace-v13-preview.html
             source-status.json
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: EnviroTrace-v12-screen-examples
+          name: EnviroTrace-v13-screen-examples
           path: test-screenshots/*.png
           if-no-files-found: warn
       - name: Persist successfully tested source snapshot
