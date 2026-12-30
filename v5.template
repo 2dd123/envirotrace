@@ -623,7 +623,7 @@ function theme(){
  $('theme').innerText=dark?'Light':'Dark';$('theme').setAttribute('aria-pressed',String(dark))
  try{localStorage.setItem('atlasTheme',dark?'dark':'light')}catch{}
 }
-try{if(localStorage.getItem('atlasTheme')==='dark')theme()}catch{}
+let initialTheme='dark';try{initialTheme=localStorage.getItem('atlasTheme')||'dark'}catch{};if(initialTheme!=='light')theme()
 function cancelSearch(){requestId++;if(requestController)requestController.abort();requestController=null}
 function ringAt(p,zoom=true){
  cancelSearch();hide();closeMenu();map.invalidateSize({pan:false});radius=null

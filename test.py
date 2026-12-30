@@ -25,6 +25,18 @@ def screenshot(page, name):
 
 
 def main():
+    if os.getenv("ENVIROTRACE_SCREENSHOTS")=="1":
+        import urllib.request, re
+        from concurrent.futures import ThreadPoolExecutor
+        def check_profile(pair):
+            url,term=pair
+            try:
+                with urllib.request.urlopen(url,timeout=10) as page:
+                    html=page.read(900000).decode("utf8","replace")
+                    checkpoint(f"Profile {term}: {page.status} {page.url[:130]} match={term.lower() in html.lower()} title={re.findall('<title>(.*?)</title>',html,re.I)[:1]}")
+            except Exception as e: checkpoint(f"Profile {term}: {e}")
+        with ThreadPoolExecutor(4) as pool:
+            list(pool.map(check_profile,[("https://ofmpub.epa.gov/apex/cimc/f?p=CIMC:31::::Y,31,0:P31_ID:135202","Lunt"),("https://cumulis.epa.gov/supercpad/cursites/csitinfo.cfm?id=0100550","Nuclear Metals"),("https://incidentnews.noaa.gov/incident/11246","Manchester")]))
     server = ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
@@ -222,6 +234,9 @@ def main():
                 assert "not spread" in t.inner_text("#airLegend")
                 t.select_option("#airMetric","")
                 checkpoint("Theme and city-scale regional health markers")
+                assert t.locator("body.dark").count()
+                t.click("#theme")
+                assert not t.locator("body.dark").count()
                 t.click("#theme")
                 t.click("#modeHealth")
                 t.select_option("#metric", "0")
