@@ -96,3 +96,5 @@ V14.2 passed run 52827683108. Sample export verified 3,995 CSV rows, 3,030 match
 V15 preflight: dark default retaining explicit preferences, sample official link diagnostics. Hold preview until location navigation and mobile review pass.
 
 V15 candidate: default dark theme, map focus and return for reports, source table and area results, EPA lookup by ID, Superfund toggle, compact search and air-first information. Validate representative agency links, mobile/desktop location navigation and exports before owner-only preview.
+
+V15 passed run 52857489084. Verified representative Superfund, Brownfields, ID query and NOAA pages, map focus and return, mobile layouts, default dark preference, source table, CSV and GeoJSON parity. Inspected screenshots, preserved tested JS across three files, and deployed to owner-only preview. No public release. Agency endpoint availability varies. Legacy NHD fallback observed. Next steps include monitoring link changes and collecting accessibility feedback.
