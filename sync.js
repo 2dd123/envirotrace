@@ -45,7 +45,7 @@ async function getDaily(){
  return {changes,meta,hashes}
 }
 function pendingMap(){
- if(!waiting||installing||drawing||peekState||!$('card').hidden||$('sources').open)return
+ if(!waiting||installing||drawing||peekState||!$('card').hidden||document.querySelector('dialog[open]'))return
  const {changes,hashes,meta,base}=waiting
  installing=true
  try{
@@ -93,7 +93,7 @@ function startFeeds(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderAQI();scheduleFeeds()}})
  window.addEventListener('online',()=>checkFeeds(true))
  new MutationObserver(()=>{if(waiting)scheduleFeeds()}).observe($('card'),{attributes:true,attributeFilter:['hidden']})
- $('sources').addEventListener('close',scheduleFeeds)
+ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',scheduleFeeds))
  setInterval(()=>{if(!document.hidden){renderAQI();checkFeeds()}},60000)
  checkFeeds()
 }

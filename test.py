@@ -355,7 +355,9 @@ def main():
                     row.update(name="Fixture area",observed=later)
                 meta={"checkedAt":later,"importedAt":later,"summary":"Fixture"}
                 sample={"schema":1,"rows":rows,"latest":later,"status":meta}
-                payload=json.dumps([[42.33,-83.05,"Fixture property","111","MI","Detroit","",""]]).encode()
+                center=t.evaluate("[quickState.p.lat,quickState.p.lng]")
+                payload=json.dumps([[*center,"Fixture property","111","ACRES property","","","MI"],
+                                    [center[0]+0.08,center[1],"Outside","112","ACRES property","","","MI"]]).encode()
                 digest=hashlib.sha256(payload).hexdigest()
                 daily={"schema":1,"hashes":{"brownfields":digest},"status":{"nci":{"checkedAt":later},"brownfields":meta}}
                 t.unroute(feed+"**")
@@ -368,7 +370,8 @@ def main():
                 assert t.evaluate("!!waiting") and t.evaluate("airNow[0].name")==old_air
                 t.click("#card .x")
                 t.wait_for_function("airNow[0].name==='Fixture area' && !waiting")
-                assert t.evaluate("cleanup.brownfields[0][2]==='Fixture property' && selection.brown.length===1")
+                assert t.evaluate("cleanup.brownfields[0][2]==='Fixture property'"),t.text_content("#syncText")
+                assert t.evaluate("selection.brown.length===1 && selection.brown[0][3]==='111'")
                 assert t.evaluate("readPublic('brownfields.gz','bad').then(()=>false,()=>true)")
                 t.unroute(feed+"**")
                 t.route(feed+"**",lambda route: route.abort())
@@ -380,6 +383,13 @@ def main():
                 checkpoint("All browser regression checks passed")
                 # Restore real records before producing visual evidence.
                 t.evaluate("async()=>{const saved=await originalUpdates();workingData=saved;sourceMeta=saved.status;applySecondary(saved);renderSourceStatus();render()}")
+                t.unroute(feed+"**")
+                if os.getenv("ENVIROTRACE_SCREENSHOTS")=="1":
+                    status=t.evaluate("""async()=>{try{
+                        const a=validateAir(await readPublic('air.json'))
+                        return a.rows.length+' valid AirNow areas via public endpoint'
+                    }catch(e){return 'Public feed diagnostic '+e.message}}""")
+                    checkpoint(status)
                 # Optional real-basemap design evidence. Network tile failures do not
                 # invalidate the deterministic functional regression.
                 if os.getenv("ENVIROTRACE_SCREENSHOTS") == "1":

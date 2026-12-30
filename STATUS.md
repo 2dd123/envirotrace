@@ -102,3 +102,5 @@ V15 passed run 52857489084. Verified representative Superfund, Brownfields, ID q
 V16 data preflight. Retain V15 owner preview during testing. Added an hourly AirNow workflow using the validated parser, regression guard and daily per-layer packaging helper. Check the hourly run, add client synchronization and test fixed radius and drawn reports before deployment.
 
 V16 candidate. Hourly AirNow run 52860900397 saved 667 reporting areas. Daily tested feed manifest and compressed layers, optional 1/3/5/10 mile reports and health ranges for intersecting tracts. Validating outage, updates during review, hash mismatch, selection and GIS downloads before updating the private preview.
+
+V16 run 52861262033 verified GIS exports and mobile radius, then correctly excluded a test point 3.6 mi from a 3 mi selection. Use paired in/out fixtures tied to the actual center and exercise the public AirNow path. Retained prior CDC cancer estimates after a connection timeout. Await rerun.

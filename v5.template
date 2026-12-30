@@ -371,7 +371,7 @@ function shapeCSV(points=false){
 }
 function airCard(data){
  const recent=data.filter(aqiRecent).sort((a,b)=>b.aqi-a.aqi),a=recent[0]
- if(!a)return '<div class=airCard><strong>No recent AQI here</strong><small>No reporting point inside this area has a reading from the last 3 hours. Air quality is unknown.</small></div>'
+ if(!a)return '<div class=airCard><strong>No recent air reading</strong><small>No AirNow reading in this area in the past 3 hours. Air quality is unknown.</small></div>'
  const c=aqiCategory(a.aqi)
  return '<div class=airCard><div class=cap>Air quality · highest recent reading</div><strong><i class=dot style="background:'+c.color+'"></i>'+esc(c.label)+' · '+a.aqi+' AQI</strong><small>'+esc(a.name)+' · '+esc(a.pollutant)+' · '+shortTime(a.observed)+'</small><small>'+recent.length+' reporting area'+(recent.length===1?'':'s')+' with a reference point inside</small></div>'
 }
@@ -399,7 +399,7 @@ function areaReport(full=false){
  const section=(title,items)=>'<details class=reportGroup><summary>'+title+'</summary>'+items+'</details>'
  html+=section('Reporting locations · '+s.sites.length,s.sites.map((d,i)=>'<button class=result onclick="openSiteRows('+i+')">'+esc(d[1])+' · '+d[7].length+' rows</button>'+locateButton([d[4],d[5]],d[1],types[d[0]])).join(''))+section('Air readings · '+s.air.length,s.air.map(a=>'<p>'+esc(a.name)+' · '+a.aqi+' AQI · '+esc(a.observed)+'</p>'+locateButton([a.lat,a.lon],a.name,'Air quality area',12)).join(''))+section('EPA cleanup records',[...s.brown,...s.superfund].map(a=>'<p>'+esc(a[2])+' · '+esc(a[4])+' '+esc(a[5])+'</p>'+siteActions(a)).join(''))+section('Missouri cleanup sites',s.mo.map(a=>'<p>'+esc(a[0])+' · '+esc(a[1])+'</p>'+locateButton(a[3].getCenter(),a[0],'Site bounds center',14)).join(''))+section('Whole tract estimates','<div id=tractList></div>')+section('Whole county cancer rates',s.counties.map(f=>mini(f,true)).join(''))+'<button onclick="sources.showModal()">Sources & coverage</button>'
  }
- panel(s.kind+' report',html+'<p class=hint>Records do not establish exposure. Water and imagery are visual references. Boundaries are approximate.</p><div class=areaActions><button onclick="beginShape(\'choose\')">Redraw</button><button onclick="clearShape()">Clear area</button></div>')
+ panel(s.kind==='Circle'?'Area report':s.kind+' report',html+'<p class=hint>Records do not establish exposure. Water and imagery are visual references. Boundaries are approximate.</p><div class=areaActions><button onclick="beginShape(\'choose\')">Redraw</button><button onclick="clearShape()">Clear area</button></div>')
  areaNumbers()
 }
 function openSiteRows(i){const d=selection.sites[i];curData=Object.assign(d.slice(),{point:d.point,matches:d[7]});viewer()}
@@ -629,8 +629,8 @@ function quick(p,label,d=null){
   html+='<div class=quickRow><div><b>'+title+'</b><small>'+(!cleanup[key]?.length?'Source unavailable':hit?esc(hit.a[2])+' · '+miles(hit.miles):'None in these records')+'</small>'+(hit?locateButton([hit.a[0],hit.a[1]],hit.a[2],title):'')+'</div><strong>'+(cleanup[key]?.length?sites[key].length:'—')+'</strong></div>'
  }
  html+='<p class=hint>Distance to an EPA point does not measure exposure.</p>'
- if(!d)html+='<div class=cap>Health near the center · whole tract</div><div id=scoreQuick></div><div class=hint id=briefCancer></div>'
- if(!d)html+='<div class=cap>Nearby records · map filters apply</div>'+types.map((name,i)=>'<div class=hrow>'+name+'<b>'+local.filter(x=>x[0]===i).length+'</b></div>').join('')
+ if(!d)html+='<div class=cap>Community health · center tract</div><div id=scoreQuick></div><div class=hint id=briefCancer></div>'
+ if(!d)html+='<div class=cap>Nearby records · filtered</div>'+types.map((name,i)=>'<div class=hrow>'+name+'<b>'+local.filter(x=>x[0]===i).length+'</b></div>').join('')
  if(names.length)html+='<div class=cap>'+(d?'Selected record':'Nearby reports')+' · substances</div><p>'+names.slice(0,3).map(esc).join(' · ')+(names.length>3?' +'+(names.length-3):'')+'</p>'
  html+='<button class=green id=fullReport onclick="fullReport()">Full report &amp; sources</button>'
  panel(label,html)
