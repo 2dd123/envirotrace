@@ -68,3 +68,5 @@ Overview record-group clicks now open a plain-language summary, direct source lo
 
 ## V10.2 owner-only browser preview
 Run 52627164070 passed; tested HTML artifact 18189162299. At owner request, an account-restricted ChatGPT Site preview was created from the exact tested build. Site source packages the unchanged application script in three sequential JS assets to fit static file limits. JS syntax validated and private deployment succeeded; owner-only access verified. No public launch or GitHub Pages deployment. The original GitHub repository is canonical; future versions should update the same restricted review Site only after passing CI. Site-hosted UI interaction still needs owner review; standalone release remains available.
+
+V11 data integration test: EPA Envirofacts Superfund and ACRES reference points, optional NPL status dates. Validate coverage before review. No public deployment.

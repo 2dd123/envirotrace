@@ -270,8 +270,59 @@ def validate(data, minimum, label):
     return data
 
 
+EPA_POINTS="https://geopub.epa.gov/ArcGIS/rest/services/EMEF/efpoints/MapServer/"
+NPL_FILES={"Proposed":"2023-03/nplproposedbydate","Listed":"2023-08/nplfinalbydate","Deleted":"2023-08/npldeletionsbydate"}
+
+def npl_dates():
+    result={}
+    for status,path in NPL_FILES.items():
+        try:
+            data=fetch("https://www.epa.gov/system/files/other-files/"+path+".txt")
+            rows=list(csv.reader(io.StringIO(data.decode("cp1252",errors="replace"))))
+            if "DATE" not in rows[0][6]: raise ValueError("date column changed")
+            for row in rows[1:]:
+                if len(row)>6: result[row[0].strip().upper()]=[status,row[6]]
+            print("[Cleanup]",status,len(rows)-1,flush=True)
+        except Exception as e: print("[Cleanup]",status,str(e)[:110],flush=True)
+    return result
+
+def cleanup_points(key,states):
+    layer="0" if key=="superfund" else "5"
+    dates=npl_dates() if layer=="0" else {}
+    sites={}
+    cursor=-1
+    for page in range(60):
+        params={"where":f"OBJECTID > {cursor}","orderByFields":"OBJECTID ASC","resultRecordCount":5000,
+                "outFields":"*","returnGeometry":"false","f":"json"}
+        url=EPA_POINTS+layer+"/query?"+urllib.parse.urlencode(params)
+        obj=json.loads(fetch(url))
+        if "error" in obj: raise ValueError(str(obj["error"])[:160])
+        batch=obj["features"]
+        if not batch: break
+        for f in batch:
+            a={k.lower():v for k,v in f["attributes"].items()}
+            cursor=max(cursor,int(a["objectid"]))
+            try:
+                lat,lon=point(a["latitude"],a["longitude"])
+                sid=str(a["pgm_sys_id"] or a["registry_id"]).strip()
+                if not sid or a["state_code"] not in states: continue
+                status,when=dates.get(sid.upper(),["Status unverified" if layer=="0" else "ACRES property",""])
+                link=a.get("profile_url") or a.get("facility_url") or ""
+                if not re.match(r"^https://([a-z0-9-]+\.)*epa\.gov/",link,re.I): link=""
+                sites[sid]=[round(lat,6),round(lon,6),a["primary_name"] or sid,sid,status,when,link,a["state_code"]]
+            except (KeyError,ValueError,TypeError): continue
+        if not obj.get("exceededTransferLimit") and len(batch)<5000: break
+    else: raise ValueError("EPA page limit")
+    print("[Cleanup]",key,len(sites),"dated",sum(bool(r[5]) for r in sites.values()),flush=True)
+    return validate(list(sites.values()),500 if layer=="0" else 5000,key)
+
+
 def refresh_one(key, previous, states, current):
     checked=now()
+    if key in {"superfund","brownfields"}:
+        data=cleanup_points(key,states)
+        if previous and len(data)<len(previous)*.85: raise ValueError("Unexpected drop in EPA coverage")
+        return data,{"checkedAt":checked,"importedAt":now(),"summary":f"{len(data):,} EPA reference points. Program coverage only."}
     if key=="nci":
         fetch(NCI,5*1024*1024)
         return None, {"checkedAt":checked,"summary":"Registry source reachable; bundled incidence remains 2019–23. New release import pending."}
@@ -337,8 +388,8 @@ def main():
     updated=dict(previous)
     status=dict(previous.get("status",{}))
     current=dt.datetime.now(dt.timezone.utc).year
-    with ThreadPoolExecutor(max_workers=7) as pool:
-        jobs={k:pool.submit(refresh_one,k,previous.get(k,{} if k in {"cdc","cdc_context"} else []),states,current) for k in ["noaa","aqs","tri","cdc","cdc_context","nci","airnow"]}
+    with ThreadPoolExecutor(max_workers=9) as pool:
+        jobs={k:pool.submit(refresh_one,k,previous.get(k,{} if k in {"cdc","cdc_context"} else []),states,current) for k in ["noaa","aqs","tri","cdc","cdc_context","nci","airnow","superfund","brownfields"]}
         for key,future in jobs.items():
             try:
                 data,meta=future.result()
