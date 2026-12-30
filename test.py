@@ -87,7 +87,7 @@ def main():
                 t.wait_for_function("() => $('scoreMain').textContent.includes('/ 100 adults')")
                 t.wait_for_timeout(1500)
                 screenshot(t,"imagery-sites")
-                t.evaluate("brownPins.getLayers().find(m=>!m.getTooltip()?.options.permanent).fire('click')")
+                t.evaluate("() => {brownPins.getLayers().find(m=>!m.getTooltip()?.options.permanent).fire('click')}")
                 assert t.is_visible("#siteCheck")
                 t.click("#card .x")
                 t.route("https://basemap.nationalmap.gov/**",lambda route:route.abort())
@@ -104,6 +104,37 @@ def main():
                 assert t.evaluate("placeIndex.length") > 1000
                 assert t.locator("#sourceRows .sourceRow").count() == 11
                 assert t.evaluate("lastScan.rows === view.reduce((n,d)=>n+d.matches.length,0)")
+                checkpoint("Draw, inspect and export custom selections")
+                for kind in ["Circle","Square","Polygon"]:
+                    t.click("#shapeBtn")
+                    t.locator("#shapeChoices button").filter(has_text=kind).click()
+                    rect=t.locator("#map").bounding_box()
+                    x,y=rect['x']+rect['width']/2,rect['y']+rect['height']/2
+                    if kind=="Polygon":
+                        for a,b0 in [(-100,-80),(100,-80),(110,100),(-100,100)]:
+                            t.mouse.click(x+a,y+b0)
+                        t.click("#finishPen")
+                    else:
+                        t.mouse.click(x,y)
+                        t.mouse.click(x+102,y+40)
+                    t.wait_for_selector("#exportSelection:enabled",timeout=25000)
+                    assert t.evaluate("selection.kind")==kind and t.evaluate("selection.has([-90.22,38.64])")
+                    assert not t.evaluate("selection.has([-85,41])")
+                    if kind=="Polygon":
+                        screenshot(t,"polygon-summary")
+                        with t.expect_download(timeout=15000) as book:
+                            t.click("#exportSelection")
+                        data=read_csv(book.value)
+                        assert len(data)>0 and any(row["Layer"]=="Brownfields" for row in data)
+                        assert len([r for r in data if r["Geographic scope"]=="Point inside"])==t.evaluate("selection.sites.reduce((n,d)=>n+d[7].length,0)")
+                        with t.expect_download(timeout=15000) as gj:
+                            t.click("#geoExport")
+                        import json
+                        coords=json.loads(gj.value.path().read_text())["geometry"]["coordinates"][0]
+                        assert coords[0]==coords[-1] and len(coords)==5
+                        t.get_by_role("button",name="Full report",exact=True).click()
+                        assert t.is_visible("#card .reportGroup")
+                    t.get_by_role("button",name="Clear area",exact=True).click()
                 checkpoint("Map group opens source summary without extra zoom")
                 t.evaluate("() => { const group=marks.getLayers().find(m=>m.getTooltip()?.options.permanent); if(!group) throw Error('No grouped records in default map'); group.fire('click'); }")
                 assert t.is_visible("#card")

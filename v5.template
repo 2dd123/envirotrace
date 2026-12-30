@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EnviroTrace V13 • United States</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EnviroTrace V14 • United States</title>
 <style>LEAFCSS
 *{box-sizing:border-box}body{margin:0;color:#183a40;font:14px Arial,sans-serif;--ink:#103e42;--teal:#00796c}body,main{height:100dvh;overflow:hidden}header,.line,button,label{display:flex;align-items:center;gap:10px}header{height:66px;padding:0 24px;border-bottom:1px solid #dae3df}header b{font-size:23px;letter-spacing:-1px}header small{border-left:1px solid #cdd7d4;padding:5px 15px}small,.soft{color:#5d7477;font-size:12px;line-height:1.5}button,input,select{font:inherit;color:inherit;border:1px solid #d5dfdf;border-radius:9px;background:white;padding:10px;min-width:0}button,select,label,input[type=checkbox]{cursor:pointer}button{justify-content:center;font-weight:600}button:hover,.result:hover{background:#edf8f5}a{color:#00756a}main{height:calc(100dvh - 66px);display:flex}aside{width:338px;flex:none;padding:20px;overflow:auto;box-shadow:3px 0 14px #19353317;z-index:500}#surface{position:relative;flex:1}#map{position:absolute;inset:0;background:#dcebec}#map .leaflet-tile-pane{filter:grayscale(.82) brightness(1.05) contrast(.86);opacity:.85}.line{justify-content:space-between}.cap{font-size:11px;text-transform:uppercase;font-weight:bold;letter-spacing:1.4px;color:#536f73;margin:19px 0 10px}#q,#sub{width:100%;padding:12px;background:#f6f9f8}select{width:100%}label{padding:8px 0;font-weight:600}label small{margin-left:auto}input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px;margin:0}.dot{display:inline-block;height:10px;width:10px;border-radius:50%;flex:none}hr{border:0;border-top:1px solid #dfebea;margin:16px 0}.result{width:100%;text-align:left;justify-content:flex-start;border:none;border-bottom:1px solid #edf1ef;border-radius:0;padding:12px 2px;line-height:1.4}.result small{display:block;font-weight:400}.float{position:absolute;z-index:450;box-shadow:0 3px 18px #17353525;background:white;border-radius:12px;padding:12px 17px}#counter{top:18px;left:18px}#counter b{font-size:20px}#bar{bottom:30px;left:50%;transform:translateX(-50%);width:min(480px,94%)}#bar input{width:80px;padding:7px}#bar button,.green{background:var(--ink);color:white;border:0}#bar button:hover,.green:hover{background:#006d61}#card{right:16px;top:16px;width:min(390px,95%);max-height:calc(100% - 36px);overflow:auto;z-index:600;padding:20px}h2{letter-spacing:-.6px;margin:12px 0 6px;font-size:22px}p{line-height:1.55}.box{padding:12px;background:#eff6f4;border-radius:10px;line-height:1.6;margin:12px 0;overflow-wrap:anywhere}.box b{font-size:16px}.leaflet-control-zoom{margin:18px!important}dialog{width:min(580px,96%);border:0;padding:26px;color:inherit;border-radius:16px;max-height:85dvh}dialog::backdrop{background:#0d282d70}.x{float:right;padding:6px 10px}#mobile{display:none}summary{cursor:pointer}#reset{color:var(--teal);border:none;padding:4px}#badge{font-weight:normal;font-size:12px}.leaflet-control-attribution{font-size:10px!important}
 @media(max-width:750px){header small{display:none}header{padding:0 10px;height:58px;gap:5px}header b{font-size:18px}header button{font-size:12px;padding:8px}main{height:calc(100dvh - 58px)}#mobile{display:flex}aside{position:absolute;background:white;inset:58px 0 0;width:100%;display:none}aside.show{display:block}#bar{font-size:12px;padding:10px;gap:4px}#bar input{width:65px}#card{right:2.5%}#counter{left:9px;top:12px;padding:9px}.leaflet-control-zoom{margin:10px!important}}
@@ -62,7 +62,8 @@ header .green,.green,#bar button,.modes button.active{background:var(--accent);c
 <div class=cap>Substance or CAS number</div><input type=search id=sub list=names placeholder="Try benzene or ozone" aria-label=Substance><datalist id=names></datalist>
 <details><summary>Industrial release filters</summary><select id=medium aria-label="TRI release type"><option value="">All reported forms</option><option value=4>Positive on-site total</option><option value=5>Air releases</option><option value=6>Surface water releases</option></select>
 </details><div id=autoh></div><hr><div class=line><strong>In this view</strong><span id=badge></span></div><div id=results></div></details></aside>
-<section id=surface><div id=map></div><button id=layerBtn class=float aria-expanded="false" aria-controls="layerBox" onclick="layerMenu($('layerBox').hidden)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7L12 2 22 7 12 12Z M2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Layers</button>
+<section id=surface><div id=map></div><button id=shapeBtn class=float onclick="selection?areaReport():beginShape('choose')">Select area</button>
+<div id=drawBar class=float hidden><strong id=drawHint></strong><div id=shapeChoices><button onclick="beginShape('Circle')">◯ Circle</button><button onclick="beginShape('Square')">□ Square</button><button onclick="beginShape('Polygon')">⬡ Polygon</button></div><div id=penTools><button id=undoPen onclick="vertices.pop();updatePen()">Undo</button><button class=green id=finishPen onclick="finishShape()">Finish</button></div><button id=cancelPen onclick="clearShape()">Cancel</button></div><button id=layerBtn class=float aria-expanded="false" aria-controls="layerBox" onclick="layerMenu($('layerBox').hidden)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7L12 2 22 7 12 12Z M2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Layers</button>
 <div id=layerBox class=float hidden><button class=x onclick="layerMenu(false)">Close</button><strong>Map layers</strong>
 <div id=baseChoice><button id=streetBtn aria-pressed=true onclick="switchBase(false);repaintSites()">Map</button><button id=photoBtn aria-pressed=false onclick="switchBase(true);repaintSites()">Imagery</button></div>
 <label><input type=checkbox id=waterToggle><i style="background:#0ca5ef"></i>Waterways</label>
@@ -180,6 +181,138 @@ function syncWater(){
 $('waterToggle').onchange=()=>setOverlay('waterToggle')
 map.on('moveend resize',syncWater)
 const basemap=L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{minZoom:0,attribution:'USGS The National Map',maxNativeZoom:16,noWrap:false});basemap.on('loading',()=>{$('tileStatus').hidden=true});basemap.on('tileerror',()=>{$('tileStatus').hidden=false});basemap.addTo(map)
+let drawing='',vertices=[],selection=null
+map.createPane('selection').style.cssText='z-index:445;pointer-events:none'
+const pen=L.layerGroup().addTo(map)
+const ink={pane:'selection',interactive:false,color:'#1754d4',weight:3,fillColor:'#317aff',fillOpacity:.11}
+function clearShape(){
+ drawing='';vertices=[];selection=null;pen.clearLayers()
+ $('drawBar').hidden=true;$('shapeBtn').textContent='Select area'
+ $('surface').classList.remove('drawing')
+ map.doubleClickZoom.enable();hide()
+}
+function beginShape(kind){
+ clearShape();layerMenu(false);closeMenu();datePanel(false)
+ drawing=kind;map.doubleClickZoom.disable();$('surface').classList.add('drawing');$('drawBar').hidden=false
+ updatePen()
+}
+function updatePen(){
+ const choose=drawing==='choose',poly=drawing==='Polygon'
+ $('shapeChoices').hidden=!choose;$('penTools').hidden=choose
+ $('drawHint').textContent=choose?'Choose an area':poly?'Tap corners · '+vertices.length+' placed':!vertices.length?'Tap the center':drawing==='Circle'?'Tap the outer edge':'Tap to set the square size'
+ $('finishPen').hidden=!poly;$('finishPen').disabled=vertices.length<3;$('undoPen').disabled=!vertices.length
+ pen.clearLayers()
+ if(vertices.length>1)L.polyline(vertices,{...ink,dashArray:'5 4'}).addTo(pen)
+ for(const p of vertices)L.circleMarker(p,{...ink,radius:5,fillOpacity:1,color:'white',weight:2}).addTo(pen)
+}
+function cross(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])}
+function intersects(a,b,c,d){
+ return Math.max(a[0],b[0])>=Math.min(c[0],d[0])&&Math.max(c[0],d[0])>=Math.min(a[0],b[0])&&Math.max(a[1],b[1])>=Math.min(c[1],d[1])&&Math.max(c[1],d[1])>=Math.min(a[1],b[1])&&cross(a,b,c)*cross(a,b,d)<=0&&cross(c,d,a)*cross(c,d,b)<=0
+}
+function hasPoint(r,p){return inside(...p,r)||r.some((v,i)=>intersects(v,r[(i+1)%r.length],p,p))}
+function touches(s,rings){
+ return rings.reduce((v,r)=>v!==inside(...s.xy[0],r),false)||rings.some(r=>r.some((p,i)=>s.has(p)||s.xy.some((v,j)=>intersects(v,s.xy[(j+1)%s.xy.length],p,r[(i+1)%r.length]))))
+}
+function shapeData(kind,pts){
+ const origin=pts[0],lat=origin.lat,lng=origin.lng,scale=111195,dx=scale*Math.cos(lat*Math.PI/180)
+ let ring=pts.map(p=>[p.lng,p.lat]),caption='Custom polygon',radius=0
+ if(kind==='Circle'){
+ radius=map.distance(origin,pts[1])
+ ring=Array.from({length:128},(_,i)=>{let a=i*Math.PI/64,d=radius/6371000,y=lat*Math.PI/180,j=Math.asin(Math.sin(y)*Math.cos(d)+Math.cos(y)*Math.sin(d)*Math.cos(a));return [lng+Math.atan2(Math.sin(a)*Math.sin(d)*Math.cos(y),Math.cos(d)-Math.sin(y)*Math.sin(j))*180/Math.PI,j*180/Math.PI]})
+ caption=(radius/1609.344).toFixed(2)+' mi radius'
+ }else if(kind==='Square'){
+ const m=Math.max(Math.abs(pts[1].lng-lng)*dx,Math.abs(pts[1].lat-lat)*scale)
+ ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>[lng+x*m/dx,lat+y*m/scale])
+ caption='Approx. '+(2*m/1609.344).toFixed(2)+' mi per side'
+ }
+ const ll=ring.map(([x,y])=>[y,x]),bounds=L.latLngBounds(ll)
+ const has=([x,y])=>bounds.contains([y,x])&&(radius?map.distance(origin,[y,x])<=radius+.001:hasPoint(ring,[x,y]))
+ return {kind,xy:ring,ll,bounds,has,caption}
+}
+function finishShape(){
+ if(vertices.length<(drawing==='Polygon'?3:2))return
+ const s=shapeData(drawing,vertices),r=s.xy
+ if(drawing==='Polygon'&&r.some((v,i)=>r.some((w,j)=>j>i+1&&!(i===0&&j===r.length-1)&&intersects(v,r[(i+1)%r.length],w,r[(j+1)%r.length])))){
+ $('drawHint').textContent='Edges cross. Undo the last corner.';return
+ }
+ if(Math.abs(r.reduce((sum,v,i)=>sum+cross(r[0],v,r[(i+1)%r.length]),0))<1e-10){$('drawHint').textContent='Choose a larger area';if(drawing!=='Polygon')vertices.pop();return}
+ clearShape();selection=s
+ L.polygon(s.ll,ink).addTo(pen)
+ $('shapeBtn').textContent='My area'
+ const contains=([y,x])=>s.has([x,y])
+ s.sites=D.filter(d=>contains([d[4],d[5]]))
+ s.air=airNow.filter(a=>s.has([a.lon,a.lat])).sort((a,b)=>b.aqi-a.aqi)
+ s.brown=(cleanup.brownfields||[]).filter(contains);s.superfund=(cleanup.superfund||[]).filter(contains)
+ s.mo=moSites.filter(a=>a[3].intersects(s.bounds)&&touches(s,a[2].map(r=>r.map(([y,x])=>[x,y]))))
+ s.counties=C.filter(f=>{let [x,y,X,Y]=f.box;return s.bounds.intersects([[y,x],[Y,X]])&&f.polys.some(p=>touches(s,p))})
+ s.tracts=[];s.progress='Checking tract boundaries…';areaReport();areaTracts(s)
+}
+async function areaTracts(s){
+ let incomplete=false
+ for(const f of s.counties){
+ if(s!==selection)return
+ if(!tracts[f.id]){incomplete=true;continue}
+ try{await lookup(f,s.bounds.getCenter());let rows=await cache.get(f.id)
+ for(const t of rows){let b=L.latLngBounds(t[2].flat().map(([x,y])=>[y,x]));if(b.intersects(s.bounds)&&touches(s,t[2]))s.tracts.push(t)}
+ }catch{incomplete=true}
+ await new Promise(resolve=>setTimeout(resolve,0))
+ }
+ s.progress=incomplete?'Partial coverage · ':'';if(s===selection)areaNumbers()
+}
+map.on('click',e=>{
+ if(!drawing||drawing==='choose')return
+ const p=e.latlng
+ if(vertices.length&&map.distance(vertices.at(-1),p)<1)return
+ vertices.push(p);updatePen();if(drawing!=='Polygon'&&vertices.length===2)finishShape()
+})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawing)clearShape()})
+function shapeFile(){
+ const s=selection,ring=[...s.xy,s.xy[0]]
+ if(s.xy.reduce((sum,v,i)=>sum+cross(s.xy[0],v,ring[i+1]),0)<0)ring.reverse()
+ const file={type:'Feature',properties:{selection:s.kind,description:s.caption,scope:'Search area only'},geometry:{type:'Polygon',coordinates:[ring]}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/geo+json'}));a.download='EnviroTrace-'+s.kind+'.geojson';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function shapeCSV(){
+ const s=selection;if(!s||s.progress.startsWith('Checking'))return
+ const data=[['Selection','Layer','Geographic scope','Name','Record ID','Latitude','Longitude','Date or year','Measure or material','Value','Units','Air release','Water release','Notes','Source']]
+ function row(...r){data.push([s.kind+' · '+s.caption,...r])}
+ for(const d of s.sites)for(const r of d[7]){
+ let k=d[0];row(types[k],'Point inside',d[1],r[1],d[4],d[5],k===2?d[6]:r.at(-1),r[0],k===0?r[4]:k===1?r[3]:'',k===0?r[3]:k===1?r[4]:'',k===0?r[5]:'',k===0?r[6]:'',k===0?'On-site total · '+r[2]:k===1?[r[2],r[5],r[6],r[7],r[8]].join(' · '):r[2],link3(d,r))
+ }
+ for(const a of s.air)row('AirNow','Reporting reference point inside',a.name,'',a.lat,a.lon,a.observed,a.pollutant,a.aqi,'AQI','','','Preliminary snapshot','https://www.airnow.gov/')
+ for(const [name,items] of [['Superfund',s.superfund],['Brownfields',s.brown]])for(const a of items)row(name,'EPA point inside',a[2],a[3],a[0],a[1],a[5],a[4],'','','','','Program reference only',a[6]||'https://www.epa.gov/cleanups')
+ for(const a of s.mo)row('Missouri cleanup boundary','Intersects',a[0],a[1],'','','','','','','','','Multiple programs','https://gis.dnr.mo.gov/host/rest/services/e_start/e_start/MapServer/2')
+ for(const [id,m] of s.tracts){
+ const g=general[id],c=healthOverlay[id]
+ for(const [name,y,v] of [['Fair or poor health',g?.[0],g?.slice(1)],['Adult cancer history',c?.year||2023,c?.values||m],...['CASTHMA','COPD'].map(k=>[k,healthContext[k]?.[id]?.year,healthContext[k]?.[id]?.values])]){
+ if(v?.[0]!=null&&v[0]!=='')row('CDC PLACES','Whole intersecting tract','Tract '+id,id,'','',y,name,v[0],'%','','','Modeled · 95% CI '+v[1],'https://data.cdc.gov/d/cwsq-ngmh')
+ }}
+ for(const f of s.counties){const h=H[f.id];if(h)titles.forEach((name,i)=>{const v=h[i+1];if(v)row('NCI / CDC','Whole intersecting county',h[0],f.id,'','','2019–23',name,v[1],'per 100,000 per year','','','Age-adjusted · 95% CI '+v[2]+'–'+v[3],nci(i))})}
+ saveRows(data,'area-'+s.kind)
+}
+function areaNumbers(){
+ const s=selection;if(!s||!$('areaHealth'))return
+ const pending=s.progress.startsWith('Checking')
+ const v=s.tracts.map(([id,m])=>(healthOverlay[id]?.values||m)?.[0]).filter(v=>v!==''&&v!=null&&Number.isFinite(+v)).map(Number)
+ $('areaHealth').innerHTML=pending?s.progress:'<b>'+s.progress+s.tracts.length+' intersecting tracts</b><small>'+(v.length?'Adult cancer history · '+Math.min(...v)+'%'+(Math.max(...v)!==Math.min(...v)?' to '+Math.max(...v)+'%':'')+' across '+v.length+' reporting tracts':'Cancer estimates unavailable')+'</small><small>Whole tracts, not a rate for the shape.</small>'
+ $('exportSelection').disabled=pending
+ if($('tractList')&&!pending)$('tractList').innerHTML=s.tracts.map(t=>tractInfo(t,false)).join('')||'No matching tracts'
+}
+function areaReport(full=false){
+ const s=selection;if(!s)return
+ closeMenu();hide();const top=s.air.find(aqiRecent),names=new Set()
+ for(const d of s.sites)for(const r of d[7])if(d[0]===1||d[0]===0&&+r[4]>0)names.add(r[0])
+ const line=(label,value)=>'<div class=hrow>'+label+'<b>'+value+'</b></div>'
+ let html='<div class=cap>'+s.caption+' · all years & layers</div><p class=hint>Includes hidden layers. Map filters do not apply.</p><div class=box><strong>'+(top?'Highest recent AQI · '+top.aqi+' · '+esc(aqiCategory(top.aqi).label):'No recent AQI point inside')+'</strong><small>Reporting-area reference points</small></div>'+types.map((name,i)=>line(name,s.sites.filter(d=>d[0]===i).length)).join('')+line('Superfund',cleanup.superfund.length?s.superfund.length:'—')+line('Brownfields',cleanup.brownfields.length?s.brown.length:'—')+line('MO site outlines touching area',moSites.length?s.mo.length:'—')+(names.size?'<p><b>Reported substances</b><br>'+[...names].slice(0,3).map(esc).join(' · ')+(names.size>3?' +'+(names.size-3):'')+'</p>':'')+'<div class=box id=areaHealth></div><button class=green id=exportSelection onclick="shapeCSV()">Export area CSV</button><div class=areaActions><button onclick="areaReport('+(!full)+')">'+(full?'Summary':'Full report')+'</button><button id=geoExport onclick="shapeFile()">GeoJSON</button></div>'
+ if(full){
+ const section=(title,items)=>'<details class=reportGroup><summary>'+title+'</summary>'+items+'</details>'
+ html+=section('Reporting locations · '+s.sites.length,s.sites.map((d,i)=>'<button class=result onclick="openSiteRows('+i+')">'+esc(d[1])+' · '+d[7].length+' rows</button>').join(''))+section('Air readings · '+s.air.length,s.air.map(a=>'<p>'+esc(a.name)+' · '+a.aqi+' AQI · '+esc(a.observed)+'</p>').join(''))+section('EPA cleanup records',[...s.brown,...s.superfund].map(a=>'<p>'+esc(a[2])+' · '+esc(a[4])+' '+esc(a[5])+(a[6]?' <a target="_blank" rel="noopener" href="'+esc(a[6]).replaceAll('"','&quot;')+'">EPA profile</a>':'')+'</p>').join(''))+section('Missouri cleanup sites',s.mo.map(a=>'<p>'+esc(a[0])+' · '+esc(a[1])+'</p>').join(''))+section('Whole tract estimates','<div id=tractList></div>')+section('Whole county cancer rates',s.counties.map(f=>mini(f,true)).join(''))+'<button onclick="sources.showModal()">Sources & coverage</button>'
+ }
+ panel(s.kind+' report',html+'<p class=hint>Records do not establish exposure. Water and imagery are visual references. Boundaries are approximate.</p><div class=areaActions><button onclick="beginShape(\'choose\')">Redraw</button><button onclick="clearShape()">Clear area</button></div>')
+ areaNumbers()
+}
+function openSiteRows(i){const d=selection.sites[i];curData=Object.assign(d.slice(),{point:d.point,matches:d[7]});viewer()}
+
 const marks=L.layerGroup().addTo(map),aqiLayer=L.layerGroup().addTo(map),airLayer=L.layerGroup().addTo(map),hide=()=>{if(outline)outline.remove();if(focusDot)focusDot.remove();if(contextRing){contextRing.remove();contextRing=null}$('card').hidden=true;if(countyLayer){countyLayer.remove();countyLayer=null}},closeMenu=()=>{$('side').classList.remove('show');$('mobile').textContent='Explore'}
 $('mobile').onclick=()=>{hide();$('mobile').textContent=$('side').classList.toggle('show')?'Map':'Explore'}
 function home(){if(D.length){resetAll();ringAt(null)}closeMenu();map.invalidateSize({pan:false});hide();map.fitBounds([[24,-125],[50,-66]])}
@@ -406,7 +539,12 @@ function quick(p,label,d=null){
  if(names.length)html+='<div class=cap>'+(d?'Selected record':'Nearby reports')+' · substances</div><p>'+names.slice(0,3).map(esc).join(' · ')+(names.length>3?' +'+(names.length-3):'')+'</p>'
  html+='<button class=green id=fullReport onclick="fullReport()">Full report &amp; sources</button>'
  panel(label,html)
- if(!d){$('quickLabel').insertAdjacentHTML('afterend','<div id=scoreQuick></div>');scoreAt($('scoreQuick'),p)}
+ if(!d){
+ const a=airNow.filter(v=>aqiRecent(v)&&map.distance(p,[v.lat,v.lon])<=rangeMiles*1609.344).sort((a,b)=>b.aqi-a.aqi)[0]
+ $('quickLabel').insertAdjacentHTML('afterend','<div id=scoreQuick></div><div class=hint id=briefCancer></div><p>'+(a?'Highest recent AQI nearby · '+a.aqi+' · '+esc(aqiCategory(a.aqi).label):'No recent AQI point within '+rangeMiles+' mi')+'</p>')
+ scoreAt($('scoreQuick'),p)
+ const el=$('briefCancer');lookup(locateCounty(p),p).then(t=>{if(!el.isConnected||!t)return;const c=healthOverlay[t[0]],v=(c?.values||t[1])?.[0];if(v!=null&&v!=='')el.textContent='Adult cancer history · '+v+'% · whole tract, '+(c?.year||2023)}).catch(()=>{})
+ }
 }
 function fullReport(){
  const {p,label,d,sites,local,names}=quickState
@@ -480,7 +618,7 @@ function ringAt(p,zoom=true){
  if(p){$('q').value='';$('state').value='';$('placeChoices').replaceChildren();if(zoom)map.setView(p,10,{animate:false})}
  if(D.length)apply(false)
 }
-function choosePlace(point,label,zoom=10){
+function choosePlace(point,label,zoom=10){clearShape();
  cancelSearch();$('placeChoices').replaceChildren();$('note').textContent=label;
  lastSearch={point:L.latLng(point),label};$('q').value='';$('state').value='';hide();closeMenu();map.invalidateSize({pan:false});
  map.setView(point,Math.max(zoom,($('brown').checked||$('moBounds').checked||$('waterToggle').checked)?11:0),{animate:false});apply(false);$('note').textContent=label;$('mapPlace').textContent=label;quick(point,label.split(' · ')[0])
@@ -590,7 +728,7 @@ function science(name){
  let k=name.toLowerCase().split(' (')[0]
  return refs[k]?'<div class=box><strong>Health evidence · '+esc(k)+'</strong><p>'+refs[k]+' A nearby record does not establish exposure or explain local cases.</p><a target="_blank" href="https://www.cancer.gov/about-cancer/causes-prevention/risk/substances/'+k.replaceAll(' ','-')+'">National Cancer Institute</a></div>':''
 }
-function resetAll(){layerMenu(false);$('brown').checked=$('moBounds').checked=false;if(document.body.classList.contains('photo'))switchBase(false);datePanel(false);$("waterToggle").checked=false;syncWater();cancelSearch();lastSearch=null;$('airMetric').value='';$('placeChoices').replaceChildren();mapMode='overview';$('recordDetails').open=false;for(const m of ['overview','records','health'])$('mode'+m[0].toUpperCase()+m.slice(1)).setAttribute('aria-pressed',String(m==='overview'));$('metric').value='-1';changeMap();
+function resetAll(){clearShape();layerMenu(false);$('brown').checked=$('moBounds').checked=false;if(document.body.classList.contains('photo'))switchBase(false);datePanel(false);$("waterToggle").checked=false;syncWater();cancelSearch();lastSearch=null;$('airMetric').value='';$('placeChoices').replaceChildren();mapMode='overview';$('recordDetails').open=false;for(const m of ['overview','records','health'])$('mode'+m[0].toUpperCase()+m.slice(1)).setAttribute('aria-pressed',String(m==='overview'));$('metric').value='-1';changeMap();
  for(let id of ['state','q','sub','medium'])$(id).value=''
  $('note').textContent='';$('start').value=1957;$('end').value=maxYear;types.forEach((_,i)=>$('on'+i).checked=true);mi=5;ringAt([38.64,-90.22])
 }
@@ -627,7 +765,7 @@ async function boot(){
  $('layers').innerHTML=types.map((t,i)=>'<label><input type=checkbox id=on'+i+' checked onchange="apply(false)"><i class=dot style="background:'+colors[i]+'"></i>'+t+'<small id=n'+i+'></small></label>').join('')+'<small>Dark blue clusters combine layers.</small>'
  $('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();findPlace()}else if(e.key==='Escape'){$('placeChoices').replaceChildren();cancelSearch()}};$('q').oninput=suggestPlaces;$('sub').oninput=()=>apply(false);$('sub').onkeydown=e=>{if(e.key==='Enter')apply(false)}
  $('state').onchange=()=>{cancelSearch();$('q').value='';$('placeChoices').replaceChildren();apply()};$('medium').onchange=()=>apply(false)
- map.on('moveend',render);map.on('click',()=>{if(!$('card').hidden)hide()});resetAll()
+ map.on('moveend',render);map.on('click',()=>{if(!$('card').hidden&&!$('areaHealth'))hide()});resetAll()
 }
 boot().catch(e=>{$('recordCount').textContent='Open this file in a current browser. '+e;console.error(e)})
 </script><style>.leaflet-tooltip.num{border:0;background:none;box-shadow:none;color:white;font:bold 12px Arial;padding:0;pointer-events:none}
@@ -789,4 +927,15 @@ body.photo #map .leaflet-tile-pane{filter:none!important;opacity:1!important}
 #side #areaBrief{margin:0 0 10px}#side .briefSection{padding:12px}
 #side #areaLabel{display:none}#side #inspectCenter{margin-top:12px}
 @media(max-width:750px){#surface #layerBtn{right:9px;top:102px}#surface #layerBox{top:9px;max-height:calc(100% - 20px)}#surface:has(#layerBox:not([hidden])) #layerBtn{visibility:hidden}#counter{max-width:52%}}
+
+#surface #shapeBtn{right:14px;top:160px;min-height:44px;z-index:505;font-size:14px;background:var(--text);color:var(--surface)}
+#surface #drawBar{bottom:28px;left:50%;transform:translateX(-50%);z-index:590;max-width:97%;width:max-content;text-align:center;padding:12px}
+#drawBar strong{display:block;margin-bottom:8px}#drawBar button,.areaActions button{font-size:14px;min-height:42px;padding:7px 10px}
+#shapeChoices:not([hidden]),#penTools:not([hidden]),.areaActions{display:flex;gap:5px;justify-content:center}
+#drawBar [hidden]{display:none!important}#cancelPen{border:0;margin-top:4px;color:var(--accent)}
+.areaActions{margin-top:8px}.areaActions button{flex:1}#exportSelection{width:100%;min-height:45px}#areaHealth small,#card .box small{display:block}
+#surface.drawing #map{cursor:crosshair}
+#surface.drawing .leaflet-pane canvas,#surface.drawing .leaflet-interactive{pointer-events:none!important}
+#surface.drawing :is(#counter,#mapModes,#mobileHealth,#layerBtn,#shapeBtn,#legend,#aqiLegend,#airLegend),#surface:has(#card:not([hidden])) #shapeBtn,#surface:has(#layerBox:not([hidden])) #shapeBtn{display:none!important}
+@media(max-width:750px){#surface #shapeBtn{right:9px;top:153px}#drawBar button{font-size:13px;padding:7px 8px}}
 </style></html>

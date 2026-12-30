@@ -84,3 +84,5 @@ V12 review fix: preserve selected place label above phone summary. Parse CR-only
 V12 passed run 52818947272 and owner-only preview deployed. V13 data check for CDC GHLTH and Missouri E-Start site boundaries. Verify data coverage, file sizes and browser tests before next private preview. Never publish publicly.
 
 V13 data preflight imported 78,815 general health estimates and 352 Missouri cleanup polygons. Added map/imagery, water zoom and legacy NHD fallback, Brownfields groups, state outlines and tract summary. Check UI tests, including fallback and actual imagery, before private preview.
+
+V14 custom circle, square and polygon selectors with all-layer reports, CSV and GeoJSON boundary downloads. Health figures for intersecting areas remain distinct. V13 diagnostics loaded imagery and state/EPA points but test returned a cyclic marker. Corrected test callback. Verify new interactions before private review.
