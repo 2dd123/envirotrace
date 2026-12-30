@@ -88,3 +88,5 @@ V13 data preflight imported 78,815 general health estimates and 352 Missouri cle
 V14 custom circle, square and polygon selectors with all-layer reports, CSV and GeoJSON boundary downloads. Health figures for intersecting areas remain distinct. V13 diagnostics loaded imagery and state/EPA points but test returned a cyclic marker. Corrected test callback. Verify new interactions before private review.
 
 V14 passed 52823749544 incl. selection, spatial CSV counts and closed GeoJSON. Screens show zoom competing with desktop Close and mobile sticky button covering summary. V14.1 isolates report scrolling, hides zoom under cards, adds phone selection test. Check and deploy privately after success.
+
+V14.1 passed 52824212649 with mobile drawing, scrolling and zoom fixes. V14.2 adds consistent CSV sort order, separate record-point and boundary GeoJSON, and download parity assertions. Verify final screenshots and deploy only to owner preview.

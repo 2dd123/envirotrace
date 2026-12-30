@@ -127,11 +127,23 @@ def main():
                         data=read_csv(book.value)
                         assert len(data)>0 and any(row["Layer"]=="Brownfields" for row in data)
                         assert len([r for r in data if r["Geographic scope"]=="Point inside"])==t.evaluate("selection.sites.reduce((n,d)=>n+d[7].length,0)")
+                        assert all(len(r)==15 and None not in r and r["Source"].startswith("https") for r in data)
+                        assert [r["Layer"] for r in data]==sorted(r["Layer"] for r in data)
+                        t.click("#geoOptions summary")
                         with t.expect_download(timeout=15000) as gj:
                             t.click("#geoExport")
                         import json
                         coords=json.loads(gj.value.path().read_text())["geometry"]["coordinates"][0]
                         assert coords[0]==coords[-1] and len(coords)==5
+                        with t.expect_download(timeout=15000) as points:
+                            t.click("#pointExport")
+                        fc=json.loads(points.value.path().read_text())
+                        pts=[r for r in data if r["Latitude"] and r["Longitude"]]
+                        assert fc["type"]=="FeatureCollection" and len(fc["features"])==len(pts)>0
+                        for feature,row in zip(fc["features"],pts):
+                            assert feature["geometry"]=={"type":"Point","coordinates":[float(row["Longitude"]),float(row["Latitude"])]}
+                            assert feature["properties"]["layer"]==row["Layer"]
+                        checkpoint(f"Export validated: {len(data)} CSV rows, {len(pts)} matching points, one closed polygon")
                         t.get_by_role("button",name="Full report",exact=True).click()
                         assert t.is_visible("#card .reportGroup")
                     t.get_by_role("button",name="Clear area",exact=True).click()

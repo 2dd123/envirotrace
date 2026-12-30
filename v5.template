@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EnviroTrace V14.1 • United States</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EnviroTrace V14.2 • United States</title>
 <style>LEAFCSS
 *{box-sizing:border-box}body{margin:0;color:#183a40;font:14px Arial,sans-serif;--ink:#103e42;--teal:#00796c}body,main{height:100dvh;overflow:hidden}header,.line,button,label{display:flex;align-items:center;gap:10px}header{height:66px;padding:0 24px;border-bottom:1px solid #dae3df}header b{font-size:23px;letter-spacing:-1px}header small{border-left:1px solid #cdd7d4;padding:5px 15px}small,.soft{color:#5d7477;font-size:12px;line-height:1.5}button,input,select{font:inherit;color:inherit;border:1px solid #d5dfdf;border-radius:9px;background:white;padding:10px;min-width:0}button,select,label,input[type=checkbox]{cursor:pointer}button{justify-content:center;font-weight:600}button:hover,.result:hover{background:#edf8f5}a{color:#00756a}main{height:calc(100dvh - 66px);display:flex}aside{width:338px;flex:none;padding:20px;overflow:auto;box-shadow:3px 0 14px #19353317;z-index:500}#surface{position:relative;flex:1}#map{position:absolute;inset:0;background:#dcebec}#map .leaflet-tile-pane{filter:grayscale(.82) brightness(1.05) contrast(.86);opacity:.85}.line{justify-content:space-between}.cap{font-size:11px;text-transform:uppercase;font-weight:bold;letter-spacing:1.4px;color:#536f73;margin:19px 0 10px}#q,#sub{width:100%;padding:12px;background:#f6f9f8}select{width:100%}label{padding:8px 0;font-weight:600}label small{margin-left:auto}input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px;margin:0}.dot{display:inline-block;height:10px;width:10px;border-radius:50%;flex:none}hr{border:0;border-top:1px solid #dfebea;margin:16px 0}.result{width:100%;text-align:left;justify-content:flex-start;border:none;border-bottom:1px solid #edf1ef;border-radius:0;padding:12px 2px;line-height:1.4}.result small{display:block;font-weight:400}.float{position:absolute;z-index:450;box-shadow:0 3px 18px #17353525;background:white;border-radius:12px;padding:12px 17px}#counter{top:18px;left:18px}#counter b{font-size:20px}#bar{bottom:30px;left:50%;transform:translateX(-50%);width:min(480px,94%)}#bar input{width:80px;padding:7px}#bar button,.green{background:var(--ink);color:white;border:0}#bar button:hover,.green:hover{background:#006d61}#card{right:16px;top:16px;width:min(390px,95%);max-height:calc(100% - 36px);overflow:auto;z-index:600;padding:20px}h2{letter-spacing:-.6px;margin:12px 0 6px;font-size:22px}p{line-height:1.55}.box{padding:12px;background:#eff6f4;border-radius:10px;line-height:1.6;margin:12px 0;overflow-wrap:anywhere}.box b{font-size:16px}.leaflet-control-zoom{margin:18px!important}dialog{width:min(580px,96%);border:0;padding:26px;color:inherit;border-radius:16px;max-height:85dvh}dialog::backdrop{background:#0d282d70}.x{float:right;padding:6px 10px}#mobile{display:none}summary{cursor:pointer}#reset{color:var(--teal);border:none;padding:4px}#badge{font-weight:normal;font-size:12px}.leaflet-control-attribution{font-size:10px!important}
 @media(max-width:750px){header small{display:none}header{padding:0 10px;height:58px;gap:5px}header b{font-size:18px}header button{font-size:12px;padding:8px}main{height:calc(100dvh - 58px)}#mobile{display:flex}aside{position:absolute;background:white;inset:58px 0 0;width:100%;display:none}aside.show{display:block}#bar{font-size:12px;padding:10px;gap:4px}#bar input{width:65px}#card{right:2.5%}#counter{left:9px;top:12px;padding:9px}.leaflet-control-zoom{margin:10px!important}}
@@ -270,9 +270,9 @@ function shapeFile(){
  const s=selection,ring=[...s.xy,s.xy[0]]
  if(s.xy.reduce((sum,v,i)=>sum+cross(s.xy[0],v,ring[i+1]),0)<0)ring.reverse()
  const file={type:'Feature',properties:{selection:s.kind,description:s.caption,scope:'Search area only'},geometry:{type:'Polygon',coordinates:[ring]}}
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/geo+json'}));a.download='EnviroTrace-'+s.kind+'.geojson';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/geo+json'}));a.download='EnviroTrace-'+s.kind+'-boundary.geojson';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-function shapeCSV(){
+function shapeCSV(points=false){
  const s=selection;if(!s||s.progress.startsWith('Checking'))return
  const data=[['Selection','Layer','Geographic scope','Name','Record ID','Latitude','Longitude','Date or year','Measure or material','Value','Units','Air release','Water release','Notes','Source']]
  function row(...r){data.push([s.kind+' · '+s.caption,...r])}
@@ -288,14 +288,25 @@ function shapeCSV(){
  if(v?.[0]!=null&&v[0]!=='')row('CDC PLACES','Whole intersecting tract','Tract '+id,id,'','',y,name,v[0],'%','','','Modeled · 95% CI '+v[1],'https://data.cdc.gov/d/cwsq-ngmh')
  }}
  for(const f of s.counties){const h=H[f.id];if(h)titles.forEach((name,i)=>{const v=h[i+1];if(v)row('NCI / CDC','Whole intersecting county',h[0],f.id,'','','2019–23',name,v[1],'per 100,000 per year','','','Age-adjusted · 95% CI '+v[2]+'–'+v[3],nci(i))})}
- saveRows(data,'area-'+s.kind)
+ const header=data.shift(),order=new Intl.Collator('en-US',{numeric:true,sensitivity:'base'})
+ data.sort((a,b)=>order.compare(a[1],b[1])||order.compare(a[3],b[3])||order.compare(b[7],a[7])||order.compare(a[8],b[8])||order.compare(a[4],b[4]))
+ if(!points){data.unshift(header);saveRows(data,'area-'+s.kind);return}
+ const keys=['selection','layer','scope','name','record_id','latitude','longitude','date_or_year','measure','value','units','air_release','water_release','notes','source']
+ const features=[]
+ for(const r of data){
+ if(!Number.isFinite(r[5])||!Number.isFinite(r[6]))continue
+ const properties=Object.fromEntries(keys.map((key,i)=>[key,r[i]===''?null:r[i]??null]))
+ features.push({type:'Feature',id:features.length+1,properties,geometry:{type:'Point',coordinates:[r[6],r[5]]}})
+ }
+ const file={type:'FeatureCollection',name:'EnviroTrace records',features}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/geo+json'}));a.download='EnviroTrace-'+s.kind+'-records.geojson';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 function areaNumbers(){
  const s=selection;if(!s||!$('areaHealth'))return
  const pending=s.progress.startsWith('Checking')
  const v=s.tracts.map(([id,m])=>(healthOverlay[id]?.values||m)?.[0]).filter(v=>v!==''&&v!=null&&Number.isFinite(+v)).map(Number)
  $('areaHealth').innerHTML=pending?s.progress:'<b>'+s.progress+s.tracts.length+' intersecting tracts</b><small>'+(v.length?'Adult cancer history · '+Math.min(...v)+'%'+(Math.max(...v)!==Math.min(...v)?' to '+Math.max(...v)+'%':'')+' across '+v.length+' reporting tracts':'Cancer estimates unavailable')+'</small><small>Whole tracts, not a rate for the shape.</small>'
- $('exportSelection').disabled=pending
+ $('exportSelection').disabled=pending;$('pointExport').disabled=pending||!(s.sites.length+s.air.length+s.superfund.length+s.brown.length)
  if($('tractList')&&!pending)$('tractList').innerHTML=s.tracts.map(t=>tractInfo(t,false)).join('')||'No matching tracts'
 }
 function areaReport(full=false){
@@ -303,7 +314,7 @@ function areaReport(full=false){
  closeMenu();hide();const top=s.air.find(aqiRecent),names=new Set()
  for(const d of s.sites)for(const r of d[7])if(d[0]===1||d[0]===0&&+r[4]>0)names.add(r[0])
  const line=(label,value)=>'<div class=hrow>'+label+'<b>'+value+'</b></div>'
- let html='<div class=cap>'+s.caption+' · all years & layers</div><p class=hint>Includes hidden layers. Map filters do not apply.</p><div class=box><strong>'+(top?'Highest recent AQI · '+top.aqi+' · '+esc(aqiCategory(top.aqi).label):'No recent AQI point inside')+'</strong><small>Reporting-area reference points</small></div>'+types.map((name,i)=>line(name,s.sites.filter(d=>d[0]===i).length)).join('')+line('Superfund',cleanup.superfund.length?s.superfund.length:'—')+line('Brownfields',cleanup.brownfields.length?s.brown.length:'—')+line('MO site outlines touching area',moSites.length?s.mo.length:'—')+(names.size?'<p><b>Reported substances</b><br>'+[...names].slice(0,3).map(esc).join(' · ')+(names.size>3?' +'+(names.size-3):'')+'</p>':'')+'<div class=box id=areaHealth></div><button class=green id=exportSelection onclick="shapeCSV()">Export area CSV</button><div class=areaActions><button onclick="areaReport('+(!full)+')">'+(full?'Summary':'Full report')+'</button><button id=geoExport onclick="shapeFile()">GeoJSON</button></div>'
+ let html='<div class=cap>'+s.caption+' · all years & layers</div><p class=hint>Includes hidden layers. Map filters do not apply.</p><div class=box><strong>'+(top?'Highest recent AQI · '+top.aqi+' · '+esc(aqiCategory(top.aqi).label):'No recent AQI point inside')+'</strong><small>Reporting-area reference points</small></div>'+types.map((name,i)=>line(name,s.sites.filter(d=>d[0]===i).length)).join('')+line('Superfund',cleanup.superfund.length?s.superfund.length:'—')+line('Brownfields',cleanup.brownfields.length?s.brown.length:'—')+line('MO site outlines touching area',moSites.length?s.mo.length:'—')+(names.size?'<p><b>Reported substances</b><br>'+[...names].slice(0,3).map(esc).join(' · ')+(names.size>3?' +'+(names.size-3):'')+'</p>':'')+'<div class=box id=areaHealth></div><button class=green id=exportSelection onclick="shapeCSV(false)">Export area CSV</button><div class=areaActions><button onclick="areaReport('+(!full)+')">'+(full?'Summary':'Full report')+'</button></div><details id=geoOptions><summary>GeoJSON for GIS</summary><div class=areaActions><button id=geoExport onclick="shapeFile()">Boundary</button><button id=pointExport onclick="shapeCSV(true)">Record points</button></div><small>One point per geolocated record. Several records can share a location. Whole-area health statistics and site outlines are listed in the CSV.</small></details>'
  if(full){
  const section=(title,items)=>'<details class=reportGroup><summary>'+title+'</summary>'+items+'</details>'
  html+=section('Reporting locations · '+s.sites.length,s.sites.map((d,i)=>'<button class=result onclick="openSiteRows('+i+')">'+esc(d[1])+' · '+d[7].length+' rows</button>').join(''))+section('Air readings · '+s.air.length,s.air.map(a=>'<p>'+esc(a.name)+' · '+a.aqi+' AQI · '+esc(a.observed)+'</p>').join(''))+section('EPA cleanup records',[...s.brown,...s.superfund].map(a=>'<p>'+esc(a[2])+' · '+esc(a[4])+' '+esc(a[5])+(a[6]?' <a target="_blank" rel="noopener" href="'+esc(a[6]).replaceAll('"','&quot;')+'">EPA profile</a>':'')+'</p>').join(''))+section('Missouri cleanup sites',s.mo.map(a=>'<p>'+esc(a[0])+' · '+esc(a[1])+'</p>').join(''))+section('Whole tract estimates','<div id=tractList></div>')+section('Whole county cancer rates',s.counties.map(f=>mini(f,true)).join(''))+'<button onclick="sources.showModal()">Sources & coverage</button>'
@@ -949,4 +960,5 @@ body.photo #map .leaflet-tile-pane{filter:none!important;opacity:1!important}
 #card #fullReport{position:static;margin:10px 0 0;flex:none;box-shadow:none}
 #card:has(#quickBody) #quickLabel{margin-top:0}
 #card .areaActions button{min-height:44px}
+#geoOptions{margin:12px 0;border-block:1px solid var(--line);padding:5px 0}#geoOptions summary{color:var(--accent);font-size:15px;padding:10px 0}#geoOptions small{margin:8px 0;display:block}#card:has(#areaHealth) .hrow{gap:10px}#card:has(#areaHealth) .areaActions{margin-top:6px}#card:has(#areaHealth) h2{margin-bottom:8px}
 </style></html>
