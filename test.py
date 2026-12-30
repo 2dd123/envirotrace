@@ -54,12 +54,18 @@ def main():
                     hydro.append(route.request.url)
                     route.abort()
                 t.route("https://hydro.nationalmap.gov/**",intercept)
-                t.evaluate("() => {map.setZoom(Math.max(10,map.getZoom()),{animate:false});syncWater()}")
+                t.evaluate("() => {map.setZoom(Math.max(12,map.getZoom()),{animate:false});syncWater()}")
                 t.wait_for_timeout(450)
                 assert not hydro
                 t.check("#waterToggle")
                 t.wait_for_function("() => $('waterStatus').textContent.includes('unavailable')")
                 assert len(hydro)==1 and "bboxSR=3857" in hydro[0]
+                assert "3DHP_all" in hydro[0] and "show%3A50%2C60" in hydro[0]
+                t.unroute("https://hydro.nationalmap.gov/**")
+                t.evaluate("syncWater()")
+                t.wait_for_function("() => !$('waterStatus').textContent.startsWith('Loading')",timeout=18000)
+                checkpoint("USGS layer: "+t.locator("#waterStatus").text_content())
+                screenshot(t,"waterways")
                 t.click("#reset")
                 assert not t.is_checked("#waterToggle") and t.evaluate("!waterImage")
                 t.wait_for_timeout(750)
