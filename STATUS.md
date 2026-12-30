@@ -72,3 +72,5 @@ Run 52627164070 passed; tested HTML artifact 18189162299. At owner request, an a
 V11 data integration test: EPA Envirofacts Superfund and ACRES reference points, optional NPL status dates. Validate coverage before review. No public deployment.
 
 V11 candidate includes quick place and source summaries, optional 1/3/5/10-mile cleanup point checks, full evidence and source controls, coverage warnings and supplemental EPA links. Seven parser fixtures and local syntax pass. Verify real imports and browser interaction before updating private preview. Prior tested version 10.2 retained.
+
+V11.1 testing: optional USGS NHD MapServer export overlay, 350 ms after map movement at zoom 9+, up to 1440 px, no bundled features. EPA How's My Waterway and Missouri DNR E-Start links in full reports and sources. V11 run pending for over 10 minutes; new preview concurrency group. Local syntax and proximity fixtures pass. Verify imports, Chromium and USGS service before private review. No public deployment.

@@ -47,6 +47,22 @@ def main():
                 t.wait_for_function("() => Boolean(lastScan) || document.querySelector('#recordCount').textContent.startsWith('Open this file')", timeout=30000)
                 assert t.evaluate("Boolean(lastScan)"), t.inner_text("#recordCount")
                 screenshot(t, "initial")
+                checkpoint("USGS overlay is off by default and resets after a failed request")
+                assert not t.is_checked("#waterToggle")
+                hydro=[]
+                def intercept(route):
+                    hydro.append(route.request.url)
+                    route.abort()
+                t.route("https://hydro.nationalmap.gov/**",intercept)
+                t.evaluate("() => {map.setZoom(Math.max(10,map.getZoom()),{animate:false});syncWater()}")
+                t.wait_for_timeout(450)
+                assert not hydro
+                t.check("#waterToggle")
+                t.wait_for_function("() => $('waterStatus').textContent.includes('unavailable')")
+                assert len(hydro)==1 and "bboxSR=3857" in hydro[0]
+                t.click("#reset")
+                assert not t.is_checked("#waterToggle") and t.evaluate("!waterImage")
+                t.wait_for_timeout(750)
                 assert t.locator("#autoh .tract").count() == 0
                 assert not t.locator("#recordDetails").evaluate("(el) => el.open")
                 assert t.evaluate("mapMode")== "overview"
