@@ -1,0 +1,32 @@
+name: Hourly AirNow observations
+on:
+  schedule:
+    - cron: '43 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/air.yml'
+      - 'feeds.py'
+permissions:
+  contents: write
+concurrency:
+  group: envirotrace-preview11-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  air:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest test_refresh
+      - run: python3 feeds.py --air
+      - name: Save validated reporting areas
+        run: |
+          git config user.name 'EnviroTrace source refresh'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add feeds/air.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh tested AirNow observations [skip ci]'
+            git push origin HEAD:main
+          fi

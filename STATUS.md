@@ -98,3 +98,5 @@ V15 preflight: dark default retaining explicit preferences, sample official link
 V15 candidate: default dark theme, map focus and return for reports, source table and area results, EPA lookup by ID, Superfund toggle, compact search and air-first information. Validate representative agency links, mobile/desktop location navigation and exports before owner-only preview.
 
 V15 passed run 52857489084. Verified representative Superfund, Brownfields, ID query and NOAA pages, map focus and return, mobile layouts, default dark preference, source table, CSV and GeoJSON parity. Inspected screenshots, preserved tested JS across three files, and deployed to owner-only preview. No public release. Agency endpoint availability varies. Legacy NHD fallback observed. Next steps include monitoring link changes and collecting accessibility feedback.
+
+V16 data preflight. Retain V15 owner preview during testing. Added an hourly AirNow workflow using the validated parser, regression guard and daily per-layer packaging helper. Check the hourly run, add client synchronization and test fixed radius and drawn reports before deployment.
