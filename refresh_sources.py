@@ -319,6 +319,28 @@ def cleanup_points(key,states):
 
 def refresh_one(key, previous, states, current):
     checked=now()
+    if key=="general":
+        rows=validate(cdc_download("GHLTH"),50000,"CDC general health")
+        data={k:[v["year"],*v["values"]] for k,v in rows.items()}
+        return data,{"checkedAt":checked,"importedAt":now(),"summary":f"{len(data):,} tracts · fair or poor self-rated health."}
+    if key=="mo_sites":
+        data=[]
+        cursor=-1
+        for _ in range(50):
+            params=urllib.parse.urlencode(dict(where=f"OBJECTID>{cursor}",orderByFields="OBJECTID ASC",outFields="OBJECTID,SITE_FACILITY_NAME,SMARS_ID",outSR=4326,geometryPrecision=5,resultRecordCount=500,f="json"))
+            resp=json.loads(fetch("https://gis.dnr.mo.gov/host/rest/services/e_start/e_start/MapServer/2/query?"+params))
+            if "error" in resp: raise ValueError(str(resp["error"])[:120])
+            if not resp["features"]: break
+            for item in resp["features"]:
+                a=item["attributes"]
+                cursor=max(cursor,int(a["OBJECTID"]))
+                rings=(item.get("geometry") or {}).get("rings",[])
+                if rings and all(-96<x<-88 and 35<y<41 for r in rings for x,y,*_ in r):
+                    data.append([a["SITE_FACILITY_NAME"] or "Cleanup site",a["SMARS_ID"],rings])
+            if not resp.get("exceededTransferLimit") and len(resp["features"])<500: break
+        else: raise ValueError("DNR paging limit")
+        if len(data)<max(1,.85*len(previous)): raise ValueError("DNR coverage drop")
+        return data,{"checkedAt":checked,"importedAt":now(),"summary":f"{len(data):,} Missouri cleanup boundaries · multiple programs."}
     if key in {"superfund","brownfields"}:
         data=cleanup_points(key,states)
         if previous and len(data)<len(previous)*.85: raise ValueError("Unexpected drop in EPA coverage")
@@ -389,7 +411,7 @@ def main():
     status=dict(previous.get("status",{}))
     current=dt.datetime.now(dt.timezone.utc).year
     with ThreadPoolExecutor(max_workers=9) as pool:
-        jobs={k:pool.submit(refresh_one,k,previous.get(k,{} if k in {"cdc","cdc_context"} else []),states,current) for k in ["noaa","aqs","tri","cdc","cdc_context","nci","airnow","superfund","brownfields"]}
+        jobs={k:pool.submit(refresh_one,k,previous.get(k,{} if k in {"cdc","cdc_context"} else []),states,current) for k in ["general","mo_sites","noaa","aqs","tri","cdc","cdc_context","nci","airnow","superfund","brownfields"]}
         for key,future in jobs.items():
             try:
                 data,meta=future.result()

@@ -80,3 +80,5 @@ V11.2 supersedes 11.1: USGS retired NHD maintenance in 2023. Use 3DHP_all layers
 V12 UI: compact mode and date controls, mobile contrast, legible grouped locations, simplified sidebar and quick report actions. JS syntax checked. V11.2 CI passed. Verify V12 desktop/mobile screenshots, date interactions and source data before owner-only preview. No public deployment.
 
 V12 review fix: preserve selected place label above phone summary. Parse CR-only EPA NPL rows via universal newlines. First V12 CI showed USGS overlay loaded, phone label hidden, CDC refresh issues. Rerun and check screenshots before review.
+
+V12 passed run 52818947272 and owner-only preview deployed. V13 data check for CDC GHLTH and Missouri E-Start site boundaries. Verify data coverage, file sizes and browser tests before next private preview. Never publish publicly.
