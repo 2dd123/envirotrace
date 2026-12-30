@@ -100,3 +100,5 @@ V15 candidate: default dark theme, map focus and return for reports, source tabl
 V15 passed run 52857489084. Verified representative Superfund, Brownfields, ID query and NOAA pages, map focus and return, mobile layouts, default dark preference, source table, CSV and GeoJSON parity. Inspected screenshots, preserved tested JS across three files, and deployed to owner-only preview. No public release. Agency endpoint availability varies. Legacy NHD fallback observed. Next steps include monitoring link changes and collecting accessibility feedback.
 
 V16 data preflight. Retain V15 owner preview during testing. Added an hourly AirNow workflow using the validated parser, regression guard and daily per-layer packaging helper. Check the hourly run, add client synchronization and test fixed radius and drawn reports before deployment.
+
+V16 candidate. Hourly AirNow run 52860900397 saved 667 reporting areas. Daily tested feed manifest and compressed layers, optional 1/3/5/10 mile reports and health ranges for intersecting tracts. Validating outage, updates during review, hash mismatch, selection and GIS downloads before updating the private preview.

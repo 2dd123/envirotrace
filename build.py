@@ -8,6 +8,9 @@ for tag,f in [('TRACT_PACK','tracts'),('EXTRA_DATA','extra'),('LEAFJS','leaflet.
     s=s.replace(tag,Path(f).read_text())
 updates=Path('source_updates.json')
 payload=updates.read_bytes() if updates.exists() else b'{}'
-json.loads(payload)
+import feeds
+feeds.out.mkdir(exist_ok=True)
+manifest=feeds.daily(json.loads(payload))
+s=s.replace('SYNC_SCRIPT',Path('sync.js').read_text().replace('FEED_HASHES',json.dumps(manifest['hashes'])))
 s=s.replace('SOURCE_UPDATES',base64.b64encode(gzip.compress(payload,mtime=0)).decode())
 Path('EnviroTrace-v5.html').write_text(s)

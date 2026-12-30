@@ -51,6 +51,9 @@ def main():
                 # Data and Leaflet are bundled. Simulate a blank basemap so slow or
                 # unreachable external tile servers cannot block offline regression.
                 t.route("https://basemap.nationalmap.gov/**", lambda route: route.abort())
+                # Simulate offline, then serve a newer validated feed during an open report.
+                feed="https://raw.githubusercontent.com/2dd123/envirotrace/main/feeds/"
+                t.route(feed+"**",lambda route:route.abort())
                 checkpoint("Load standalone HTML and health context")
                 t.goto(f"http://127.0.0.1:{server.server_port}/EnviroTrace-v5.html",
                        wait_until="domcontentloaded", timeout=45000)
@@ -332,7 +335,51 @@ def main():
                 assert "Area health" in t.inner_text("#card")
                 screenshot(t, "mobile-health")
                 assert not errors, errors
+                t.click("#card .x")
+                t.click("#shapeBtn")
+                t.click("#centerRadius")
+                t.select_option("#radiusChoice","3")
+                t.click("#useRadius")
+                t.wait_for_selector("#exportSelection:enabled")
+                assert t.evaluate("selection.caption==='3 mi radius' && selection.kind==='Circle'")
+                assert t.evaluate("Math.abs(map.distance(quickState.p,selection.ll[0])-3*1609.344)<.1")
+                assert "CDC PLACES" in t.inner_text("#areaHealth")
+                screenshot(t,"radius-check")
+                checkpoint("Check feed integrity, deferred installation and offline behavior")
+                import json, gzip, hashlib, datetime as dt
+                later=(dt.datetime.now(dt.timezone.utc)+dt.timedelta(minutes=5)).isoformat()
+                old_air=t.evaluate("airNow[0].name")
+                assert t.evaluate("!checking && !waiting")
+                rows=t.evaluate("airNow.slice(0,60)")
+                for row in rows:
+                    row.update(name="Fixture area",observed=later)
+                meta={"checkedAt":later,"importedAt":later,"summary":"Fixture"}
+                sample={"schema":1,"rows":rows,"latest":later,"status":meta}
+                payload=json.dumps([[42.33,-83.05,"Fixture property","111","MI","Detroit","",""]]).encode()
+                digest=hashlib.sha256(payload).hexdigest()
+                daily={"schema":1,"hashes":{"brownfields":digest},"status":{"nci":{"checkedAt":later},"brownfields":meta}}
+                t.unroute(feed+"**")
+                def publish(route):
+                    path=route.request.url.split("/")[-1]
+                    body=gzip.compress(payload) if path.startswith("brownfields.gz") else json.dumps(sample if path=="air.json" else daily)
+                    route.fulfill(body=body,headers={"Access-Control-Allow-Origin":"*"})
+                t.route(feed+"**",publish)
+                t.evaluate("checkFeeds(true)")
+                assert t.evaluate("!!waiting") and t.evaluate("airNow[0].name")==old_air
+                t.click("#card .x")
+                t.wait_for_function("airNow[0].name==='Fixture area' && !waiting")
+                assert t.evaluate("cleanup.brownfields[0][2]==='Fixture property' && selection.brown.length===1")
+                assert t.evaluate("readPublic('brownfields.gz','bad').then(()=>false,()=>true)")
+                t.unroute(feed+"**")
+                t.route(feed+"**",lambda route: route.abort())
+                t.evaluate("checkFeeds(true)")
+                assert t.evaluate("airNow[0].name==='Fixture area'") and "saved data" in t.inner_text("#syncText")
+                assert not errors,errors
+                t.get_by_role("button",name="My area",exact=True).click()
+                t.get_by_role("button",name="Clear area",exact=True).click()
                 checkpoint("All browser regression checks passed")
+                # Restore real records before producing visual evidence.
+                t.evaluate("async()=>{const saved=await originalUpdates();workingData=saved;sourceMeta=saved.status;applySecondary(saved);renderSourceStatus();render()}")
                 # Optional real-basemap design evidence. Network tile failures do not
                 # invalidate the deterministic functional regression.
                 if os.getenv("ENVIROTRACE_SCREENSHOTS") == "1":

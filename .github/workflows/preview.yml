@@ -7,13 +7,15 @@ on:
     paths:
       - 'v5.template'
       - 'build.py'
+      - 'feeds.py'
+      - 'sync.js'
       - 'test.py'
       - 'refresh_sources.py'
       - 'test_refresh.py'
       - '.github/workflows/preview.yml'
 concurrency:
   group: envirotrace-preview11-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -40,29 +42,28 @@ jobs:
         env:
           ENVIROTRACE_SCREENSHOTS: '1'
         run: timeout --kill-after=10s 180s python -u test.py
-      - run: cp EnviroTrace-v5.html EnviroTrace-v15-preview.html
+      - run: cp EnviroTrace-v5.html EnviroTrace-v16-preview.html
       - run: |
           python -c 'import json; print(json.dumps(json.load(open("source_updates.json")).get("status",{}),indent=2))' > source-status.json
       - uses: actions/upload-artifact@v4
         with:
-          name: EnviroTrace-v15-tested-preview
+          name: EnviroTrace-v16-tested-preview
           path: |
-            EnviroTrace-v15-preview.html
+            EnviroTrace-v16-preview.html
             source-status.json
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: EnviroTrace-v15-screen-examples
+          name: EnviroTrace-v16-screen-examples
           path: test-screenshots/*.png
           if-no-files-found: warn
       - name: Persist successfully tested source snapshot
         if: github.ref == 'refs/heads/main'
-        continue-on-error: true
         run: |
           git config user.name 'EnviroTrace source refresh'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add source_updates.json
+          git add source_updates.json feeds/
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh tested public source datasets [skip ci]'
             git push origin HEAD:main
