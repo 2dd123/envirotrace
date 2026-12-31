@@ -317,8 +317,97 @@ def cleanup_points(key,states):
     return validate(list(sites.values()),500 if layer=="0" else 5000,key)
 
 
+CIMC = "https://dmap-prod-oms-edc.s3.amazonaws.com/OLEM/OLEM-OPM/cimc_export.gpkg.zip"
+ILLINOIS_BF = "https://geoservices.epa.illinois.gov/arcgis/rest/services/Land/BrownfieldsService/MapServer/0"
+US_STATES = set("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split())
+
+
+def ca_points(rows, states):
+    # Some properties are in several programs. Use EPA's baseline flag, not map symbol.
+    sites = {}
+    for sid, name, fallback, state, latitude, longitude, complete, link, refreshed in rows:
+        sid = (sid or "").strip()
+        if state not in states or not re.fullmatch(r"[A-Za-z0-9-]{2,25}", sid):
+            continue
+        try:
+            lat, lon = point(latitude, longitude)
+        except (ValueError, TypeError):
+            continue
+        if not re.match(r"^https://([a-z0-9-]+\.)*epa\.gov/", link or "", re.I):
+            link = "https://www.epa.gov/hwcorrectiveactioncleanups"
+        flag = "Remedy completion reported" if complete == "Y" else "See EPA for remedy status"
+        sites[sid] = [round(lat,6),round(lon,6),name or fallback or sid,sid,flag,"",link,state,
+                      "rcra", "EPA data refresh " + (str(refreshed or "")[:10] or "undated")]
+    return list(sites.values())
+
+
+def corrective_action(states):
+    import sqlite3, tempfile
+    payload = fetch(CIMC, 60*1024*1024)
+    with tempfile.TemporaryDirectory() as td, zipfile.ZipFile(io.BytesIO(payload)) as z:
+        info = z.getinfo("cimc_export.gpkg")
+        if info.file_size > 420*1024*1024:
+            raise ValueError("Unexpected GeoPackage size")
+        path = Path(td) / "sites.gpkg"
+        path.write_bytes(z.read(info))
+        db = sqlite3.connect(path.as_uri()+"?immutable=1", uri=True)
+        try:
+            db.execute("PRAGMA trusted_schema=OFF")
+            rows = db.execute("""SELECT RCRA_HANDLER_ID,RCRA_HANDLER_NAME,PRIMARY_NAME,
+                 STATE_CODE,LATITUDE,LONGITUDE,RCRA_REMEDY_COMPLT_IND,RCRA_DRUPAL_SITE_NODEID,
+                 DATA_REFRESH_DT FROM cimc_all_sites WHERE RCRA_GPRA_CA='Y' ORDER BY OBJECTID""")
+            sites = ca_points(rows, states)
+        finally:
+            db.close()
+    if not US_STATES.issubset({a[7] for a in sites}):
+        raise ValueError("RCRA baseline lost state coverage")
+    print("[Cleanup] RCRA",len(sites),"50 states",flush=True)
+    return validate(sites,3000,"EPA RCRA")
+
+
+def il_point(item):
+    a = item["attributes"]
+    lat,lon = point(item["geometry"]["y"],item["geometry"]["x"])
+    if not (36.9<lat<42.6 and -91.6<lon<-87.3):
+        raise ValueError("Outside Illinois extent")
+    oid = int(a["OBJECTID"])
+    name = (a.get("Property_Name") or "Illinois property").strip()
+    sid = str(a.get("IEPA_ID") or "").strip()
+    acres = str(a.get("ACRES_ID_") or "").strip()
+    date_ms = a.get("Completion")
+    completed = dt.datetime.fromtimestamp(date_ms/1000,dt.timezone.utc).date().isoformat() if date_ms else ""
+    label = "Program completion reported" if completed else "Completion date not listed"
+    note = " · ".join(x for x in [a.get("Contaminant"), "ACRES "+acres if acres else ""] if x)
+    query = urllib.parse.urlencode(dict(where="OBJECTID="+str(oid),outFields="*",returnGeometry="false",f="html"))
+    return [round(lat,6),round(lon,6),name,sid or ("Object "+str(oid)),label,completed,
+            ILLINOIS_BF+"/query?"+query,"IL","il_sites",note]
+
+
+def illinois_sites():
+    params = dict(where="OBJECTID>0",orderByFields="OBJECTID ASC",outFields="OBJECTID,IEPA_ID,Property_Name,ACRES_ID_,Contaminant,Completion",outSR=4326,resultRecordCount=1000,f="json")
+    data = json.loads(fetch(ILLINOIS_BF+"/query?"+urllib.parse.urlencode(params)))
+    if data.get("exceededTransferLimit"):
+        raise ValueError("Illinois page incomplete")
+    items = []
+    for f in data["features"]:
+        if not f.get("geometry"):
+            continue
+        try:
+            items.append(il_point(f))
+        except (ValueError,TypeError):
+            continue
+    if len(items)<.90*len(data["features"]):
+        raise ValueError("Unexpected Illinois location coverage")
+    return validate(items,100,"Illinois Brownfields")
+
+
 def refresh_one(key, previous, states, current):
     checked=now()
+    if key in ("il_sites","rcra"):
+        data = illinois_sites() if key=="il_sites" else corrective_action(states)
+        if len(data)<len(previous)*.85: raise ValueError("Cleanup coverage drop")
+        source = "Illinois EPA Brownfields records" if key=="il_sites" else "EPA corrective action points · all 50 states represented"
+        return data,{"checkedAt":checked,"importedAt":now(),"summary":f"{len(data):,} {source}."}
     if key=="general":
         rows=validate(cdc_download("GHLTH"),50000,"CDC general health")
         data={k:[v["year"],*v["values"]] for k,v in rows.items()}
@@ -411,7 +500,7 @@ def main():
     status=dict(previous.get("status",{}))
     current=dt.datetime.now(dt.timezone.utc).year
     with ThreadPoolExecutor(max_workers=9) as pool:
-        jobs={k:pool.submit(refresh_one,k,previous.get(k,{} if k in {"cdc","cdc_context"} else []),states,current) for k in ["general","mo_sites","noaa","aqs","tri","cdc","cdc_context","nci","airnow","superfund","brownfields"]}
+        jobs={k:pool.submit(refresh_one,k,previous.get(k,{} if k in {"cdc","cdc_context"} else []),states,current) for k in ["rcra","il_sites","general","mo_sites","noaa","aqs","tri","cdc","cdc_context","nci","airnow","superfund","brownfields"]}
         for key,future in jobs.items():
             try:
                 data,meta=future.result()

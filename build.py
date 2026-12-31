@@ -11,6 +11,7 @@ payload=updates.read_bytes() if updates.exists() else b'{}'
 import feeds
 feeds.out.mkdir(exist_ok=True)
 manifest=feeds.daily(json.loads(payload))
+s=s.replace('REGION_JS',Path('regions.js').read_text())
 s=s.replace('MAP_EXTENSIONS',Path('map-tools.js').read_text())
 s=s.replace('SYNC_SCRIPT',Path('sync.js').read_text().replace('FEED_HASHES',json.dumps(manifest['hashes'])))
 s=s.replace('SOURCE_UPDATES',base64.b64encode(gzip.compress(payload,mtime=0)).decode())

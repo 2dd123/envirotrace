@@ -1,7 +1,7 @@
 // Fetch the same public files for every location. Neither searches nor shapes are sent.
 const feedsRoot='https://raw.githubusercontent.com/2dd123/envirotrace/main/feeds/'
 const fileHashes=FEED_HASHES
-const dailyKeys=['tri','aqs','noaa','cdc','cdc_context','general','mo_sites','superfund','brownfields']
+const dailyKeys=['tri','aqs','noaa','cdc','cdc_context','general','mo_sites','rcra','il_sites','superfund','brownfields']
 let workingData,checking=false,checked=0,waiting=null,checkTimer,installing=false
 const stamp=x=>Date.parse(x)||0
 const shortTime=x=>new Date(x).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
@@ -34,7 +34,7 @@ async function getDaily(){
  const entry=d.status[k]
  if(!entry||stamp(entry.checkedAt)<=stamp(sourceMeta[k]?.checkedAt)||stamp(entry.importedAt)<stamp(sourceMeta[k]?.importedAt))continue
  const hash=d.hashes[k]
- if(k!=='nci'&&hash!==fileHashes[k]){
+ if(k!=='nci'&&hash!==fileHashes[k]&&(hash||entry.importedAt)){
  if(!/^[0-9a-f]{64}$/.test(hash))throw Error('Missing data version')
  const layer=await readPublic(k+'.gz?v='+hash,hash)
  if(['general','cdc','cdc_context'].includes(k)?(!layer||!Object.keys(layer).length):!Array.isArray(layer)||!layer.length)throw Error('Empty layer')

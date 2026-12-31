@@ -130,3 +130,5 @@ V18 live diagnostics 52933952623 passed in clean Chromium contexts with the spli
 V19 preflight. The current key has fixed entries and state boundaries are Missouri only. Verify EPA national corrective action and Illinois SRP data before integrating. Keep national layers available and adapt local sources and counts to visible records. V18 remains owner-only during tests.
 
 EPA's CIMC GeoPackage contains 3,968 distinct corrective-action IDs before geographic validation, including entries for 50 states. The Illinois SRP map service has no queryable layer in the tested directory. Verify the separate Illinois EPA Brownfields service and keep the state program separate from federal ACRES. Program enrollment is not a hazard designation.
+
+V19 candidate. National entry and state picker, intersecting state program overlays, live map key and program counts, searchable cleanup list, EPA CIMC corrective action baseline and Illinois EPA property points, nearby and drawn report integration with point exports. Eight parser tests and syntax checks passed locally. Pending source refresh and Chromium tests. Keep V18 owner-only until verified.

@@ -15,6 +15,21 @@ def csv_bytes(fields, rows):
     return w.getvalue().encode()
 
 class RefreshTests(unittest.TestCase):
+    def test_corrective_action(self):
+        from refresh_sources import ca_points, il_point
+        row = ["MOD000012345","Plant","","MO",38.2,-90.2,"Y","https://example.org/","2025-05-01"]
+        points = ca_points([row,row,row[:4]+[95]+row[5:]],STATES)
+        self.assertEqual(len(points),1)
+        self.assertEqual(points[0][8],"rcra")
+        self.assertIn("completion reported",points[0][4])
+        self.assertTrue(points[0][6].startswith("https://www.epa.gov/"))
+        record = {"attributes":{"OBJECTID":44,"IEPA_ID":"00991","Contaminant":"Petroleum","Completion":86400000},"geometry":{"x":-89.5,"y":38.2}}
+        self.assertEqual(il_point(record)[3],"00991")
+        self.assertEqual(il_point(record)[5],"1970-01-02")
+        self.assertIn("Petroleum",il_point(record)[9])
+        record["geometry"]["x"]=-81
+        with self.assertRaises(ValueError): il_point(record)
+
     def test_noaa(self):
         base={"id":"123","open_date":"2025-01-03","name":"Reported response, Missouri","location":"St. Louis, MO","lat":"38.6","lon":"-90.2","threat":"Chemical","commodity":"Unknown material"}
         invalid=dict(base,id="124",location="Unknown",name="Unknown",lat="99")

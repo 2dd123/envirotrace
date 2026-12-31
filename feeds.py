@@ -10,7 +10,7 @@ from refresh_sources import atomic, refresh_one
 
 root = Path(__file__).resolve().parent
 out = root / 'feeds'
-layers = ('general','mo_sites','superfund','brownfields','noaa','aqs','tri','cdc','cdc_context')
+layers = ('general','mo_sites','rcra','il_sites','superfund','brownfields','noaa','aqs','tri','cdc','cdc_context')
 
 def air(rows, status, path):
     if len(rows) < 50 or not status.get('importedAt'):
