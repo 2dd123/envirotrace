@@ -200,11 +200,12 @@ function repaintSites(){
  const captions=[]
  if(relevant('mo_sites'))captions.push('Missouri outlines · '+inScope('mo_sites'))
  if(relevant('il_sites'))captions.push('Illinois Brownfields · '+inScope('il_sites'))
- $('extraNames').textContent=captions.join(' / ')||'No state supplement in this window'
+ $('extraNames').style.whiteSpace='pre-line'
+ $('extraNames').textContent=captions.join('\n')||'No state supplement in this window'
  $('stateChoice').classList.toggle('paused',!captions.length)
  $('scopeCaption').textContent=currentScope
  for(const k of ['superfund','brownfields','rcra'])$('hits_'+k).textContent=inScope(k)
- let total=enabled.length+Number($('impaired').checked)+Number($('waterToggle').checked)
+ let total=Number($('superToggle').checked)+Number($('brown').checked)+Number($('rcraToggle').checked)+Number($('moBounds').checked&&captions.length>0)+Number($('impaired').checked)+Number($('waterToggle').checked)
  $('layerBtn').classList.toggle('enabled',!!total||document.body.classList.contains('photo'))
  $('layerTotal').textContent=total||''
  $('layerTotal').hidden=!total
@@ -221,7 +222,7 @@ function updateKey(){
  const program=activePrograms()
  const items=[]
  const row=(icon,label,count='')=>items.push('<div>'+icon+'<span>'+label+'</span><b>'+esc(count)+'</b></div>')
- if(!healthMode){
+ if(!healthMode&&!(wideOverview()&&airFocus)){
  const tally=[0,0,0]
  for(const d of view)tally[d[0]]++
  types.forEach((name,i)=>{
@@ -238,14 +239,17 @@ function updateKey(){
  if($('waterToggle').checked)row('<i class=sampleWater></i>','Waterways',z<11?'Zoom in':'')
  if($('impaired').checked)row('<i class=sampleImpaired></i>','Impaired waters',z<10?'Zoom in':'')
  $('aqiLegend').hidden=healthMode&&!items.length
+ if(wideOverview()&&airFocus)row('<i class=dot style="background:#278b52"></i>','AirNow readings')
  $('keyScope').textContent=currentScope
  $('keyEntries').innerHTML=items.join('')||'<small>No matching locations in view</small>'
- $('keyBlurb').textContent=$('impaired').checked?'Pink shading is an assessment area. Numbers on grouped pins count records.':'Numbers on grouped pins count records. Programs can overlap.'
- $('keyAir').hidden=!over||!airNow.some(a=>(!$('state').value||a.state===$('state').value)&&b.contains([a.lat,a.lon]))
+ $('keyBlurb').textContent=wideOverview()&&airFocus?'One reading per group. Numbers show AQI. Gray readings are older than three hours.':$('impaired').checked?'Pink shading is an assessment area. Numbers on grouped pins count records.':'Numbers on grouped pins count records. Programs can overlap.'
+ $('keyAir').hidden=!over||(wideOverview()&&!airFocus)||!airNow.some(a=>(!$('state').value||a.state===$('state').value)&&b.contains([a.lat,a.lon]))
  if(!$('keyAir').children.length)$('keyAir').innerHTML='<b>Air quality · AQI</b><div class=aqiScale>'+aqiScale.map(c=>'<span style="background:'+c.color+'"></span>').join('')+'</div><div class=line><small>Good</small><small>Hazardous</small></div><small class=legendExplanation>Gray = older than 3h · reporting-area reference points.</small><details id=airSteps><summary>AQI categories</summary>'+aqiScale.map(c=>'<div class="hrow"><i class=dot style="background:'+c.color+'"></i><span>'+esc(c.label)+'</span><b>'+c.max+'</b></div>').join('')+'<small>AQI upper limits. <a href="https://www.airnow.gov/aqi/aqi-basics/" target="_blank">EPA</a></small></details>'
  $('keyPrograms').hidden=!program.length
 }
-let hasMixed=false
+let hasMixed=false,airFocus=false
+function wideOverview(){return mapMode==='overview'&&map.getZoom()<7}
+function toggleWideAir(){airFocus=!airFocus;render()}
 function resetLayers(){
  for(const id of ['impaired','waterToggle','superToggle','brown','rcraToggle','moBounds'])$(id).checked=false
  syncStreams();syncWater();repaintSites()
