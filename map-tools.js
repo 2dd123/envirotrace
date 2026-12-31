@@ -153,7 +153,7 @@ function syncStreams(){
  if(el.hidden)return
  const b=map.getBounds()
  if(map.getZoom()<10||!streamExtent(b)){
- el.textContent='Zoom in for impaired waters';el.onclick=()=>map.setZoom(Math.max(11,map.getZoom()+1));return
+ el.hidden=true;if(Math.abs(map.getCenter().lng)>=180){el.hidden=false;el.textContent='Move inside the water service area'}return
  }
  const job=viewRequest=new AbortController()
  el.textContent='Checking EPA waters…';el.disabled=true

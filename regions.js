@@ -47,7 +47,7 @@ function confirmScope(b,z){
  $('scopeBtn').title='Browse states and territories · '+currentScope
  $('scopeBtn').setAttribute('aria-label',currentScope+'. Choose a state or territory')
  $('scopeBtn').hidden=false
- $('healthHero').hidden=z<9
+ $('healthHero').hidden=z<7
  $('surface').classList.toggle('wideView',z<7)
 }
 function statePicker(){
@@ -191,10 +191,10 @@ function repaintSites(){
  }
  const enabled=activePrograms()
  const all=enabled.reduce((n,key)=>n+localSites[key].length,0)
- const listed=enabled.filter(k=>z>=prog[k][3]).reduce((n,k)=>n+localSites[k].length,0)
+ 
  const badge=$('siteStatus')
  const missing=enabled.some(k=>inScope(k)==='Unavailable')
- badge.textContent=enabled.length?(fmt(all)+' cleanup records'+(missing?' · Partial':all>listed?' · Zoom in':' · View')):''
+ badge.textContent=enabled.length?(fmt(all)+' cleanup records'+(missing?' · Partial':' · View')):''
  badge.hidden=!enabled.length
  $('stateChoice').hidden=!(relevant('mo_sites')||relevant('il_sites'))&& !$('moBounds').checked
  const captions=[]
@@ -211,6 +211,7 @@ function repaintSites(){
  $('layerTotal').hidden=!total
  $('browsePrograms').textContent='Browse cleanup records'
  updateKey()
+ paintGuide()
 }
 
 function updateKey(){
@@ -237,7 +238,7 @@ function updateKey(){
   row(keySwatch(k),prog[k][0],label)
  }
  if($('waterToggle').checked)row('<i class=sampleWater></i>','Waterways',z<11?'Zoom in':'')
- if($('impaired').checked)row('<i class=sampleImpaired></i>','Impaired waters',z<10?'Zoom in':'')
+ if($('impaired').checked)row('<i class=sampleImpaired></i>','Impaired waters',z<10||!streamExtent(map.getBounds())?'Zoom in':'')
  $('aqiLegend').hidden=healthMode&&!items.length
  if(wideOverview()&&airFocus)row('<i class=dot style="background:#278b52"></i>','AirNow readings')
  $('keyScope').textContent=currentScope
