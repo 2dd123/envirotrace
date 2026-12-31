@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EnviroTrace V16 • United States</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EnviroTrace V17 • United States</title>
 <style>LEAFCSS
 *{box-sizing:border-box}body{margin:0;color:#183a40;font:14px Arial,sans-serif;--ink:#103e42;--teal:#00796c}body,main{height:100dvh;overflow:hidden}header,.line,button,label{display:flex;align-items:center;gap:10px}header{height:66px;padding:0 24px;border-bottom:1px solid #dae3df}header b{font-size:23px;letter-spacing:-1px}header small{border-left:1px solid #cdd7d4;padding:5px 15px}small,.soft{color:#5d7477;font-size:12px;line-height:1.5}button,input,select{font:inherit;color:inherit;border:1px solid #d5dfdf;border-radius:9px;background:white;padding:10px;min-width:0}button,select,label,input[type=checkbox]{cursor:pointer}button{justify-content:center;font-weight:600}button:hover,.result:hover{background:#edf8f5}a{color:#00756a}main{height:calc(100dvh - 66px);display:flex}aside{width:338px;flex:none;padding:20px;overflow:auto;box-shadow:3px 0 14px #19353317;z-index:500}#surface{position:relative;flex:1}#map{position:absolute;inset:0;background:#dcebec}#map .leaflet-tile-pane{filter:grayscale(.82) brightness(1.05) contrast(.86);opacity:.85}.line{justify-content:space-between}.cap{font-size:11px;text-transform:uppercase;font-weight:bold;letter-spacing:1.4px;color:#536f73;margin:19px 0 10px}#q,#sub{width:100%;padding:12px;background:#f6f9f8}select{width:100%}label{padding:8px 0;font-weight:600}label small{margin-left:auto}input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px;margin:0}.dot{display:inline-block;height:10px;width:10px;border-radius:50%;flex:none}hr{border:0;border-top:1px solid #dfebea;margin:16px 0}.result{width:100%;text-align:left;justify-content:flex-start;border:none;border-bottom:1px solid #edf1ef;border-radius:0;padding:12px 2px;line-height:1.4}.result small{display:block;font-weight:400}.float{position:absolute;z-index:450;box-shadow:0 3px 18px #17353525;background:white;border-radius:12px;padding:12px 17px}#counter{top:18px;left:18px}#counter b{font-size:20px}#bar{bottom:30px;left:50%;transform:translateX(-50%);width:min(480px,94%)}#bar input{width:80px;padding:7px}#bar button,.green{background:var(--ink);color:white;border:0}#bar button:hover,.green:hover{background:#006d61}#card{right:16px;top:16px;width:min(390px,95%);max-height:calc(100% - 36px);overflow:auto;z-index:600;padding:20px}h2{letter-spacing:-.6px;margin:12px 0 6px;font-size:22px}p{line-height:1.55}.box{padding:12px;background:#eff6f4;border-radius:10px;line-height:1.6;margin:12px 0;overflow-wrap:anywhere}.box b{font-size:16px}.leaflet-control-zoom{margin:18px!important}dialog{width:min(580px,96%);border:0;padding:26px;color:inherit;border-radius:16px;max-height:85dvh}dialog::backdrop{background:#0d282d70}.x{float:right;padding:6px 10px}#mobile{display:none}summary{cursor:pointer}#reset{color:var(--teal);border:none;padding:4px}#badge{font-weight:normal;font-size:12px}.leaflet-control-attribution{font-size:10px!important}
 @media(max-width:750px){header small{display:none}header{padding:0 10px;height:58px;gap:5px}header b{font-size:18px}header button{font-size:12px;padding:8px}main{height:calc(100dvh - 58px)}#mobile{display:flex}aside{position:absolute;background:white;inset:58px 0 0;width:100%;display:none}aside.show{display:block}#bar{font-size:12px;padding:10px;gap:4px}#bar input{width:65px}#card{right:2.5%}#counter{left:9px;top:12px;padding:9px}.leaflet-control-zoom{margin:10px!important}}
@@ -52,7 +52,7 @@ header .green,.green,#bar button,.modes button.active{background:var(--accent);c
 <div id=searchLine><input id=q type=search aria-label="Search by city, ZIP, address or coordinates" placeholder="City, ZIP or address" autocomplete=off><button id=findBtn class=green onclick="findPlace()" disabled>Find</button></div>
 <p class=hint>City and ZIP searches stay on this device.</p>
 <div id=note class=hint role=status aria-live=polite></div><div id=placeChoices aria-label="Matching places"></div>
-<div class=cap id=areaLabel>Current map area</div><button id=inspectCenter onclick="quick(map.getCenter(),'Map center')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0"/></svg>Check around map center</button><div id=areaBrief aria-live=polite><section class=briefSection><div class=cap><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a2 2 0 1 1-2 2M3 16h8a3 3 0 1 1-3 3"/></svg>Air quality</div><div id=aqiSummary>Loading observations…</div></section><section class=briefSection><div class=cap><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg>Environmental records</div><div id=releaseSummary></div><button class=briefLink onclick="setMapMode('records');$('recordDetails').open=true">View records</button></section></div><button id=feedButton onclick="sources.showModal()"><span id=syncText role=status>Using saved data</span><span>Sources</span></button><section id=healthHero><div class=cap>Neighborhood health · map center</div><div id=scoreMain aria-live=polite>Finding tract…</div><button class=briefLink onclick="showHealth()">Health details and method</button></section><details id=recordDetails><summary>Filters and source records</summary><section class=briefSection><div class=cap><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Community health</div><div id=healthSummary></div><button class=briefLink onclick="showHealth()">Health details</button></section><div id=overview class=box aria-live=polite></div>
+<div class=cap id=areaLabel>Current map area</div><button id=inspectCenter onclick="quick(map.getCenter(),'Map center')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0"/></svg>Check around map center</button><div id=areaBrief aria-live=polite><section class=briefSection><div class=cap><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a2 2 0 1 1-2 2M3 16h8a3 3 0 1 1-3 3"/></svg>Air quality</div><div id=aqiSummary>Loading observations…</div></section><section class=briefSection><div class=cap><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg>Environmental records</div><div id=releaseSummary></div><button class=briefLink onclick="setMapMode('records');$('recordDetails').open=true">View records</button></section></div><button id=feedButton onclick="sources.showModal()"><span id=syncText role=status>Using saved data</span><span>Sources</span></button><section id=healthHero><div class=cap>Health at map center</div><div id=scoreMain aria-live=polite>Finding tract…</div><button class=briefLink onclick="showHealth()">All health measures</button></section><details id=recordDetails><summary>Filters and source records</summary><section class=briefSection><div class=cap><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Community health</div><div id=healthSummary></div><button class=briefLink onclick="showHealth()">Health details</button></section><div id=overview class=box aria-live=polite></div>
 <div id=pinbox><strong>Area scan</strong><div id=scanStatus role=status>Loading bundled data…</div><button id=areaCSV hidden style="width:100%" onclick="downloadArea()"></button></div>
 <details id=sourceStatus><summary>Source freshness</summary><button class=briefLink onclick="sources.showModal()">See agency check dates</button><p class=hint>Daily upstream checks are scheduled; map records update on pan and zoom. Reports and estimates have different reporting periods. These are not live exposure measurements.</p><button onclick="sources.showModal()" style="width:100%">Data sources & limitations</button></details>
 <select id=metric aria-label="Cancer incidence map" onchange="changeMap()"><option value="-1">Community health pins · Off</option><option value="0">All cancers · county rate pins</option><option value="1">Leukemia · rate</option><option value="2">Lung & bronchus · rate</option><option value="3">Liver & bile duct · rate</option></select><button id=health onclick="showHealth()">County cancer data <span>2019–23</span></button>
@@ -63,7 +63,7 @@ header .green,.green,#bar button,.modes button.active{background:var(--accent);c
 <details><summary>Industrial release filters</summary><select id=medium aria-label="TRI release type"><option value="">All reported forms</option><option value=4>Positive on-site total</option><option value=5>Air releases</option><option value=6>Surface water releases</option></select>
 </details><div id=autoh></div><hr><div class=line><strong>In this view</strong><span id=badge></span></div><div id=results></div></details></aside>
 <section id=surface><div id=map></div><div id=placeBar class=float hidden><div aria-live=polite><small id=placeType></small><strong id=placeName></strong><a id=externalPlace target="_blank" rel="noopener noreferrer">Open coordinates in Google Maps</a></div><button id=backReport onclick="leavePeek(true)">Back to report</button><button aria-label="Dismiss location" onclick="leavePeek();hide()">✕</button></div><button id=shapeBtn class=float onclick="selection?areaReport():beginShape('choose')">Select area</button>
-<div id=drawBar class=float hidden><strong id=drawHint></strong><div id=shapeChoices><button id=centerRadius onclick="clearShape();quick(map.getCenter(),'Map center')">Choose miles from map center</button><button onclick="beginShape('Circle')">◯ Circle</button><button onclick="beginShape('Square')">□ Square</button><button onclick="beginShape('Polygon')">⬡ Polygon</button></div><div id=penTools><button id=undoPen onclick="vertices.pop();updatePen()">Undo</button><button class=green id=finishPen onclick="finishShape()">Finish</button></div><button id=cancelPen onclick="clearShape()">Cancel</button></div><button id=layerBtn class=float aria-expanded="false" aria-controls="layerBox" onclick="layerMenu($('layerBox').hidden)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7L12 2 22 7 12 12Z M2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Layers</button>
+<div id=drawBar class=float hidden><strong id=drawHint></strong><div id=shapeChoices><button id=centerRadius onclick="clearShape();quick(map.getCenter(),'Map center')">Choose miles from map center</button><button onclick="beginShape('Circle')">◯ Circle</button><button onclick="beginShape('Square')">□ Square</button><button onclick="beginShape('Rectangle')">▭ Rectangle</button><button onclick="beginShape('Polygon')">⬡ Polygon</button></div><div id=penTools><button id=undoPen onclick="vertices.pop();updatePen()">Undo</button><button class=green id=finishPen onclick="finishShape()">Finish</button></div><button id=cancelPen onclick="clearShape()">Cancel</button></div><button id=layerBtn class=float aria-expanded="false" aria-controls="layerBox" onclick="layerMenu($('layerBox').hidden)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7L12 2 22 7 12 12Z M2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Layers</button>
 <div id=layerBox class=float hidden><button class=x onclick="layerMenu(false)">Close</button><strong>Map layers</strong>
 <div id=baseChoice><button id=streetBtn aria-pressed=true onclick="switchBase(false);repaintSites()">Map</button><button id=photoBtn aria-pressed=false onclick="switchBase(true);repaintSites()">Imagery</button></div>
 <label><input type=checkbox id=waterToggle><i style="background:#0ca5ef"></i>Waterways</label>
@@ -72,7 +72,7 @@ header .green,.green,#bar button,.modes button.active{background:var(--accent);c
 <small>Turning on a layer zooms to street detail if needed. Dashed lines show state site boundaries across multiple programs. Neither sites nor waterways show exposure.</small></div><nav id=mapModes class=float aria-label="Map view"><button id=modeOverview onclick="setMapMode('overview')" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4l6-2 6 3 6-2v17l-6 2-6-3-6 2zM9 2v17M15 5v17"/></svg>Overview</button><button id=modeRecords onclick="setMapMode('records')" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h2m4 0h10M4 12h2m4 0h10M4 19h2m4 0h10"/></svg>Records</button><button id=modeHealth onclick="setMapMode('health')" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Health</button><button id=dates aria-expanded="false" aria-controls="bar" onclick="datePanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16"/></svg>Dates</button></nav><div id=aqiLegend class=float hidden></div><button id=mobileHealth onclick="showHealth()">County health</button><div id=counter class=float><span id=mapSignal></span><span id=recordCount>Loading records…</span><span id=mapPlace></span><span id=siteStatus></span><span id=waterStatus role=status></span><span id=tileStatus hidden>Some basemap tiles unavailable</span></div>
 <div id=bar hidden class="float line"><strong>Years</strong><input type=number aria-label="From year" id=start min=1957 max=2026 value=1957>–<input type=number aria-label="To year" id=end min=1957 max=2026 value=2026><button onclick="apply();datePanel(false)">Apply</button><button onclick="recentReports();datePanel(false)">Recent</button></div>
 <div id=legend class=float hidden></div><div id=airLegend class=float hidden></div><div id=card class=float role=region aria-label="Location report" hidden></div><button id=mini class=float hidden onclick="showHealth()"></button></section></main>
-<dialog onkeydown="if(event.key==='Escape')this.close()" id=viewerBox><button class=x onclick="viewerBox.close()">Close</button><h2 id=vname></h2><button id=viewerLocate onclick="viewerBox.close();peekFrom(this)">Show on map</button><div id=vcount aria-live=polite></div><button id=csvBtn class=green style="margin:10px 0" onclick="saveRows()">Download CSV</button><input type=search id=vq placeholder="Filter rows by year, substance or ID" oninput="filterTable()"><div class=scroll><table><thead id=vhead></thead><tbody id=vbody></tbody></table></div><p class=hint>Selected source fields in the current filters. Annual totals include release routes beyond air and water. Different monitor standards may reuse measurements. Open a source to check the original file.</p></dialog><dialog id=sources><button class=x onclick="sources.close()">Close</button><h2>Sources & coverage</h2><div id=syncPanel><strong id=feedInfo>Using saved data</strong><button id=checkNow onclick="checkFeeds(true)">Check now</button><small>AirNow is checked hourly and larger datasets daily. Map moves rescan local records immediately. The app checks for new files every 15 minutes while open. Agencies may publish less often.</small><details><summary>See agency check dates</summary><div id=sourceRows></div></details></div><p>Neighborhood health uses the modeled CDC PLACES percentage of adults reporting fair or poor health, subtracted from 100. Generalized tract boundaries can differ near edges. This is not an environmental risk rating. <a href="https://www.cdc.gov/places/measure-definitions/health-status.html" target="_blank">Measure definition</a></p><p>USGS Topo and Imagery Only basemaps display different survey dates. Aerial photos are not live. <a href="https://gis.dnr.mo.gov/host/rest/services/e_start/e_start/MapServer/2" target="_blank">Missouri cleanup boundaries</a> cover multiple programs.</p><p>EPA <a target="_blank" href="https://geopub.epa.gov/ArcGIS/rest/services/EMEF/efpoints/MapServer">cleanup points</a> · <a target="_blank" href="https://www.epa.gov/superfund/npl-site-status-information">NPL status and deletion history</a> · <a target="_blank" href="https://www.epa.gov/cleanups/cleanups-my-community-about-data">Brownfields coverage</a></p><p><a href="https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer" target="_blank" rel="noopener">USGS 3D Hydrography Program</a> · Older USGS NHD tiles are used if 3DHP fails. USGS receives the visible map bounds. Available at zoom 11 and closer. Coverage varies. Waterways do not establish transport or exposure.</p><p><a href="https://dnr.mo.gov/waste-recycling/data-e-services/environmental-site-tracking-research-tool-e-start" target="_blank" rel="noopener">Missouri E-Start · cleanup files</a> · <a href="https://mywaterway.epa.gov/" target="_blank" rel="noopener">EPA How’s My Waterway · water quality</a></p><p>Additional lookups · <a target="_blank" href="https://echo.epa.gov/">EPA compliance history</a> · <a target="_blank" href="https://www.epa.gov/ust/ust-finder">Underground tanks and releases</a></p><p><a href="https://www.airnow.gov/aqi/aqi-basics/" target="_blank">EPA AQI categories</a> apply only to reported AirNow observations, not facility records or disease prevalence. AirNow values are preliminary reporting-area observations; gray markers are more than three hours old. The overview selects the highest recent observation per screen cell at wide zooms. Health colors show quartiles of reported county rates, not individual risk or statistically significant elevation. <a href="https://docs.airnowapi.org/docs/ReportingAreaFactSheet.pdf" target="_blank">Reporting-area data method</a>.</p><p>Health and environmental records have no person-level link. The visible map determines the displayed records. Optional source-centered circles are distance guides only. <a href="https://data.cdc.gov/d/yjkw-uj5s" target="_blank">CDC PLACES 2025 release</a> shows modeled 2023 adult cancer history in census tracts using <a href="https://www2.census.gov/geo/tiger/GENZ2023/shp/" target="_blank">2023 cartographic boundaries</a>. Purple pins show county cancer incidence per 100,000 per year at approximate county bounding-box centers within the visible map. They are not patient locations. Health periods stay fixed. No patient locations are shown.</p><p>Each marker represents a reporting facility, monitor site or NOAA incident. Numbers on circles count nearby markers. Layer totals follow filters across the US. The side list follows the current view.</p>
+<dialog onkeydown="if(event.key==='Escape')this.close()" id=viewerBox><button class=x onclick="viewerBox.close()">Close</button><h2 id=vname></h2><button id=viewerLocate onclick="viewerBox.close();peekFrom(this)">Show on map</button><div id=vcount aria-live=polite></div><button id=csvBtn class=green style="margin:10px 0" onclick="saveRows()">Download CSV</button><input type=search id=vq placeholder="Filter rows by year, substance or ID" oninput="filterTable()"><div class=scroll><table><thead id=vhead></thead><tbody id=vbody></tbody></table></div><p class=hint>Selected source fields in the current filters. Annual totals include release routes beyond air and water. Different monitor standards may reuse measurements. Open a source to check the original file.</p></dialog><dialog id=sources><button class=x onclick="sources.close()">Close</button><h2>Sources & coverage</h2><div id=syncPanel><strong id=feedInfo>Using saved data</strong><button id=checkNow onclick="checkFeeds(true)">Check now</button><small>AirNow is checked hourly and larger datasets daily. Map moves rescan local records immediately. The app checks for new files every 15 minutes while open. Agencies may publish less often.</small><details><summary>See agency check dates</summary><div id=sourceRows></div></details></div><p>Each point uses the census tract at its center. Tracts approximate neighborhoods and can cross city boundaries. A selected area summarizes whole tracts, giving each one equal weight. Nearby cleanup sites, air quality and disease statistics are separate. <a href="https://www.cdc.gov/places/faqs/" target="_blank" rel="noopener">CDC comparison guidance</a></p><p>Neighborhood health uses the modeled CDC PLACES percentage of adults reporting fair or poor health, subtracted from 100. Generalized tract boundaries can differ near edges. This is not an environmental risk rating. <a href="https://www.cdc.gov/places/measure-definitions/health-status.html" target="_blank">Measure definition</a></p><p>USGS Topo and Imagery Only basemaps display different survey dates. Aerial photos are not live. <a href="https://gis.dnr.mo.gov/host/rest/services/e_start/e_start/MapServer/2" target="_blank">Missouri cleanup boundaries</a> cover multiple programs.</p><p>EPA <a target="_blank" href="https://geopub.epa.gov/ArcGIS/rest/services/EMEF/efpoints/MapServer">cleanup points</a> · <a target="_blank" href="https://www.epa.gov/superfund/npl-site-status-information">NPL status and deletion history</a> · <a target="_blank" href="https://www.epa.gov/cleanups/cleanups-my-community-about-data">Brownfields coverage</a></p><p><a href="https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer" target="_blank" rel="noopener">USGS 3D Hydrography Program</a> · Older USGS NHD tiles are used if 3DHP fails. USGS receives the visible map bounds. Available at zoom 11 and closer. Coverage varies. Waterways do not establish transport or exposure.</p><p><a href="https://dnr.mo.gov/waste-recycling/data-e-services/environmental-site-tracking-research-tool-e-start" target="_blank" rel="noopener">Missouri E-Start · cleanup files</a> · <a href="https://mywaterway.epa.gov/" target="_blank" rel="noopener">EPA How’s My Waterway · water quality</a></p><p>Additional lookups · <a target="_blank" href="https://echo.epa.gov/">EPA compliance history</a> · <a target="_blank" href="https://www.epa.gov/ust/ust-finder">Underground tanks and releases</a></p><p><a href="https://www.airnow.gov/aqi/aqi-basics/" target="_blank">EPA AQI categories</a> apply only to reported AirNow observations, not facility records or disease prevalence. AirNow values are preliminary reporting-area observations; gray markers are more than three hours old. The overview selects the highest recent observation per screen cell at wide zooms. Health colors show quartiles of reported county rates, not individual risk or statistically significant elevation. <a href="https://docs.airnowapi.org/docs/ReportingAreaFactSheet.pdf" target="_blank">Reporting-area data method</a>.</p><p>Health and environmental records have no person-level link. The visible map determines the displayed records. Optional source-centered circles are distance guides only. <a href="https://data.cdc.gov/d/yjkw-uj5s" target="_blank">CDC PLACES 2025 release</a> shows modeled 2023 adult cancer history in census tracts using <a href="https://www2.census.gov/geo/tiger/GENZ2023/shp/" target="_blank">2023 cartographic boundaries</a>. Purple pins show county cancer incidence per 100,000 per year at approximate county bounding-box centers within the visible map. They are not patient locations. Health periods stay fixed. No patient locations are shown.</p><p>Each marker represents a reporting facility, monitor site or NOAA incident. Numbers on circles count nearby markers. Layer totals follow filters across the US. The side list follows the current view.</p>
 <p><a href="https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present" target="_blank">EPA TRI • annual facility data</a> — Annual facility reports, including zero on-site totals. Search the original CSV by document control number. Air combines stack and fugitive releases. Amounts retain original units.</p>
 <p><a href="https://aqs.epa.gov/aqsweb/airdata/download_files.html" target="_blank">EPA AirData • annual monitor data</a> — Selected annual monitor statistics for PM2.5, ozone, SO₂, NO₂, CO and benzene where available. Includes completeness flag Y and omits “Events Excluded” rows. Compare only matching measures and units. These are historical statistics, not live AQI.</p>
 <p><a href="https://incidentnews.noaa.gov/raw/index" target="_blank">NOAA IncidentNews</a> — Selected historical responses matched by US place labels and coordinate ranges. Offshore locations may appear. Dates are file opening dates. Many incidents lack a chemical name. No complete spill inventory is implied.</p>
@@ -105,9 +105,10 @@ function siteActions(a){
 }
 function leavePeek(back=false){
  const v=peekState;if(!v)return
- peekState=null;v.pin.remove();$('placeBar').hidden=true
+ peekState=null;v.pin.remove();$('placeBar').hidden=true;$('externalPlace').hidden=false;$('backReport').textContent='Back to report'
  if(back){
   map.setView(v.center,v.zoom,{animate:false})
+  if(v.sideOnly){if(v.drawer){$('side').classList.add('show');$('mobile').textContent='Map'}$('inspectCenter').focus({preventScroll:true});return}
   $('card').hidden=false;$('card').scrollTop=v.top
   if($('quickBody'))$('quickBody').scrollTop=v.inner
   if(v.button.id==='viewerLocate')viewerBox.showModal();v.button.focus({preventScroll:true})
@@ -195,17 +196,84 @@ function repaintSites(){
  $('siteStatus').textContent=lines.join(' · ')
  $('layerBtn').classList.toggle('enabled',!!lines.length||$('waterToggle').checked||document.body.classList.contains('photo'))
 }
+// One self-reported measure. No environmental variables or disease rates enter this calculation.
+const benchmarkCache=new WeakMap()
+function healthValue(row){
+ return Array.isArray(row)&&Number.isInteger(row[0])&&Number.isFinite(row[1])&&row[1]>=0&&row[1]<=100?Math.round((100-row[1])*10)/10:null
+}
+function midpoint(sorted){
+ const n=sorted.length
+ return n?(sorted[(n-1)>>1]+sorted[n>>1])/2:null
+}
+function healthMedian(year){
+ let byYear=benchmarkCache.get(general)
+ if(!byYear){
+ byYear=new Map();benchmarkCache.set(general,byYear)
+ for(const row of Object.values(general)){
+ const v=healthValue(row);if(v===null)continue
+ if(!byYear.has(row[0]))byYear.set(row[0],[])
+ byYear.get(row[0]).push(v)
+ }
+ for(const [y,arr] of byYear)byYear.set(y,{n:arr.length,value:midpoint(arr.sort((a,b)=>a-b))})
+ }
+ const ref=byYear.get(year)
+ return ref?.n>=50000?ref:null
+}
+function healthInterval(row){
+ if(healthValue(row)===null)return null
+ const pair=String(row[2]).match(/^\(\s*([0-9.]+),\s*([0-9.]+)\s*\)$/)
+ if(!pair)return null
+ const lo=+pair[1],hi=+pair[2]
+ return lo>=0&&lo<=row[1]&&row[1]<=hi&&hi<=100?[Math.round((100-hi)*10)/10,Math.round((100-lo)*10)/10]:null
+}
+function healthRecord(id,year){
+ return 'https://data.cdc.gov/resource/cwsq-ngmh.json?locationid='+encodeURIComponent(id)+'&measureid=GHLTH&year='+encodeURIComponent(year)
+}
+function tractLabel(id){return 'Tract '+Number(id.slice(5,9))+(id.slice(9)==='00'?'':'.'+id.slice(9))}
+function tractAction(id){
+ return '<button class=traceTract type=button data-tract="'+attr(id)+'">See tract on map</button>'
+}
+function metricHeader(value,label,sub){
+ return '<div class=metricHead><strong>'+fmt(value)+'%</strong><span>'+label+'</span></div><small>'+sub+'</small>'
+}
+function comparison(value,ci,ref){
+ if(!ref||!ci)return ''
+ const level=ci[1]<ref.value?'Below the median':ci[0]>ref.value?'Above the median':'Range includes median'
+ return '<div class=measureTrack aria-hidden=true><i style="left:'+ci[0]+'%;width:'+(ci[1]-ci[0])+'%"></i><em style="left:'+ref.value+'%"></em><b style="left:'+value+'%"></b></div><div class=measureKey><span>Estimate '+fmt(value)+'%</span><span>U.S. tract median '+fmt(ref.value)+'%</span></div><div class=compareText>'+level+'</div>'
+}
+function neighborhoodMarkup(t,detail=false){
+ const id=t?.[0],row=general[id],v=healthValue(row)
+ if(v===null)return '<div class=missing>No health estimate for this location.</div>'+(id?tractAction(id):'')
+ const [year,poor]=row,ci=healthInterval(row),ref=healthMedian(year)
+ const why='<p>CDC estimates that '+fmt(poor)+'% of adults here would describe their health as fair or poor. Subtract that from 100% to get '+fmt(v)+'% in good, very good or excellent health.</p>'+
+ (ci?'<p>95% confidence interval for good or better health <strong>'+fmt(ci[0])+'–'+fmt(ci[1])+'%</strong>.</p>':'<p>Confidence interval unavailable.</p>')+
+ (ref&&ci?'<p>The median is the midpoint of '+fmt(ref.n)+' available U.S. tract estimates for '+year+'. Each tract counts once. '+(ci[0]<=ref.value&&ci[1]>=ref.value?'The local range overlaps that midpoint.':'The entire local range is '+(ci[1]<ref.value?'below':'above')+' that midpoint.')+' Age and other population differences can affect comparisons.</p>':'')+
+ '<p>This describes self-reported health. It cannot tell us what caused it or whether a location is safe.</p><small>CDC PLACES · '+year+' · Tract ID '+esc(id)+'</small><div class=metricLinks><a target="_blank" rel="noopener" href="'+attr(healthRecord(id,year))+'">CDC record</a><a target="_blank" rel="noopener" href="https://www.cdc.gov/places/measure-definitions/health-status.html">Method</a></div>'
+ return metricHeader(v,'of adults rate their health good or better','CDC PLACES · '+year+' · '+esc(tractLabel(id))+' estimate')+
+ comparison(v,ci,ref)+'<details class=metricWhy'+(detail?' open':'')+'><summary>Why this number?</summary>'+why+'</details>'+tractAction(id)
+}
 async function scoreAt(el,p,detail=false){
  if(!el)return
  const ticket=++scoreTick;el.dataset.tick=ticket
- el.textContent='Finding census tract…'
  let t;try{t=await lookup(locateCounty(p),p)}catch{}
  if(el.dataset.tick!=ticket||!el.isConnected)return
- let entry=general[t?.[0]]
- if(!entry){el.textContent='No neighborhood estimate available here.';return}
- const [year,poor,ci]=entry,num=Math.round(100-poor)
- el.innerHTML='<div class=healthNumber><b>'+num+'</b> / 100 adults</div><div>Estimated to rate their health good or better</div><div class=healthMeter><i style="width:'+num+'%"></i></div><small>CDC PLACES · '+year+' · Tract '+esc(t[0])+'</small>'+(detail?'<p>100 minus the modeled percentage reporting fair or poor health ('+poor+'%, 95% confidence interval '+esc(ci)+'%). Rounded to the nearest adult per 100. This estimate reflects self-reported health, not environmental safety or individual risk.</p><a target="_blank" rel="noopener" href="https://data.cdc.gov/d/cwsq-ngmh">CDC data and methods</a>':'')
+ if(el.id==='scoreMain'&&el.tract===t&&el.source===general&&el.hasChildNodes())return
+ el.tract=t;el.source=general;el.innerHTML=neighborhoodMarkup(t,detail)
 }
+function peekTract(button){
+ const id=button.dataset.tract
+ const t=['scoreMain','scoreQuick','scoreDetail'].map(k=>$(k)?.tract).find(row=>row?.[0]===id)||selection?.tracts.find(row=>row[0]===id)
+ if(!t)return
+ leavePeek()
+ const v=peekState={button,center:map.getCenter(),zoom:map.getZoom(),top:$('card').scrollTop,inner:$('quickBody')?.scrollTop||0,sideOnly:$('card').hidden,drawer:$('side').classList.contains('show')}
+ $('card').hidden=true;closeMenu();datePanel(false)
+ v.pin=L.polygon(t[2].map(r=>r.map(([x,y])=>[y,x])),{pane:'selectedPlace',interactive:false,color:document.body.classList.contains('dark')?'#72ffe0':'#00534d',weight:3,fillOpacity:.18}).addTo(map)
+ map.fitBounds(v.pin.getBounds(),{paddingTopLeft:[26,30],paddingBottomRight:[26,180],maxZoom:16,animate:false})
+ $('placeName').textContent=tractLabel(id)+' · '+id
+ $('placeType').textContent='Approximate census boundary'
+ $('externalPlace').hidden=true;$('placeBar').hidden=false;$('backReport').textContent=v.sideOnly?'Back to map':'Back to report';$('backReport').focus({preventScroll:true})
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.traceTract');if(b)peekTract(b)})
 map.on('click',()=>layerMenu(false))
 document.addEventListener('keydown',e=>{if(e.key==='Escape')layerMenu(false)})
 
@@ -254,7 +322,7 @@ function beginShape(kind){
 function updatePen(){
  const choose=drawing==='choose',poly=drawing==='Polygon'
  $('shapeChoices').hidden=!choose;$('penTools').hidden=choose
- $('drawHint').textContent=choose?'Check a radius or draw an area':poly?'Tap corners · '+vertices.length+' placed':!vertices.length?'Tap the center':drawing==='Circle'?'Tap the outer edge':'Tap to set the square size'
+ $('drawHint').textContent=choose?'Check a radius or draw an area':poly?'Tap corners · '+vertices.length+' placed':drawing==='Rectangle'?(vertices.length?'Tap the opposite corner':'Tap the first corner'):!vertices.length?'Tap the center':drawing==='Circle'?'Tap the outer edge':'Tap to set the square size'
  $('finishPen').hidden=!poly;$('finishPen').disabled=vertices.length<3;$('undoPen').disabled=!vertices.length
  pen.clearLayers()
  if(vertices.length>1)L.polyline(vertices,{...ink,dashArray:'5 4'}).addTo(pen)
@@ -275,6 +343,10 @@ function shapeData(kind,pts){
  radius=map.distance(origin,pts[1])
  ring=Array.from({length:128},(_,i)=>{let a=i*Math.PI/64,d=radius/6371000,y=lat*Math.PI/180,j=Math.asin(Math.sin(y)*Math.cos(d)+Math.cos(y)*Math.sin(d)*Math.cos(a));return [lng+Math.atan2(Math.sin(a)*Math.sin(d)*Math.cos(y),Math.cos(d)-Math.sin(y)*Math.sin(j))*180/Math.PI,j*180/Math.PI]})
  caption=(radius/1609.344).toFixed(2)+' mi radius'
+ }else if(kind==='Rectangle'){
+ const end=pts[1]
+ ring=[[lng,lat],[end.lng,lat],[end.lng,end.lat],[lng,end.lat]]
+ caption='Custom rectangle'
  }else if(kind==='Square'){
  const m=Math.max(Math.abs(pts[1].lng-lng)*dx,Math.abs(pts[1].lat-lat)*scale)
  ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>[lng+x*m/dx,lat+y*m/scale])
@@ -353,7 +425,7 @@ function shapeCSV(points=false){
  for(const [id,m] of s.tracts){
  const g=general[id],c=healthOverlay[id]
  for(const [name,y,v] of [['Fair or poor health',g?.[0],g?.slice(1)],['Adult cancer history',c?.year||2023,c?.values||m],...['CASTHMA','COPD'].map(k=>[k,healthContext[k]?.[id]?.year,healthContext[k]?.[id]?.values])]){
- if(v?.[0]!=null&&v[0]!=='')row('CDC PLACES','Whole intersecting tract','Tract '+id,id,'','',y,name,v[0],'%','','','Modeled · 95% CI '+v[1],'https://data.cdc.gov/d/cwsq-ngmh')
+ if(v?.[0]!=null&&v[0]!=='')row('CDC PLACES','Whole intersecting tract','Tract '+id,id,'','',y,name,v[0],'%','','','Modeled · 95% CI '+v[1],name==='Fair or poor health'?healthRecord(id,y):'https://data.cdc.gov/d/cwsq-ngmh')
  }}
  for(const f of s.counties){const h=H[f.id];if(h)titles.forEach((name,i)=>{const v=h[i+1];if(v)row('NCI / CDC','Whole intersecting county',h[0],f.id,'','','2019–23',name,v[1],'per 100,000 per year','','','Age-adjusted · 95% CI '+v[2]+'–'+v[3],nci(i))})}
  const header=data.shift(),order=new Intl.Collator('en-US',{numeric:true,sensitivity:'base'})
@@ -373,28 +445,52 @@ function airCard(data){
  const recent=data.filter(aqiRecent).sort((a,b)=>b.aqi-a.aqi),a=recent[0]
  if(!a)return '<div class=airCard><strong>No recent air reading</strong><small>No AirNow reading in this area in the past 3 hours. Air quality is unknown.</small></div>'
  const c=aqiCategory(a.aqi)
- return '<div class=airCard><div class=cap>Air quality · highest recent reading</div><strong><i class=dot style="background:'+c.color+'"></i>'+esc(c.label)+' · '+a.aqi+' AQI</strong><small>'+esc(a.name)+' · '+esc(a.pollutant)+' · '+shortTime(a.observed)+'</small><small>'+recent.length+' reporting area'+(recent.length===1?'':'s')+' with a reference point inside</small></div>'
+ return '<div class=airCard><div class=cap>Air quality · highest recent reading</div><strong><i class=dot style="background:'+c.color+'"></i>'+esc(c.label)+' · '+a.aqi+' AQI</strong><small>'+esc(a.name)+' · '+esc(a.pollutant)+' · '+shortTime(a.observed)+'</small><small>'+recent.length+' reporting area'+(recent.length===1?'':'s')+' with a reference point inside</small><details><summary>Why this air rating?</summary><p>The highest AQI from the past 3 hours sets the category. This reporting area may cover many neighborhoods.</p>'+recent.map(x=>'<small>'+esc(x.name)+' · '+x.aqi+' AQI · '+esc(x.pollutant)+' · '+shortTime(x.observed)+'</small>').join('')+'<a target="_blank" rel="noopener" href="https://www.airnow.gov/aqi/aqi-basics/">EPA category guide</a></details></div>'
 }
 function healthRange(s){
- const entries=s.tracts.map(t=>general[t[0]]).filter(a=>a&&Number.isFinite(a[1])&&a[1]>=0&&a[1]<=100)
- if(!entries.length)return ''
- const vals=entries.map(a=>Math.round(100-a[1])),lo=Math.min(...vals),hi=Math.max(...vals)
- return '<small>Adults rating their health good or better</small><strong>'+lo+(hi===lo?'':'–'+hi)+'%</strong> across '+vals.length+' reporting tract'+(vals.length===1?'':'s')+'<small>CDC PLACES · '+[...new Set(entries.map(a=>a[0]))].sort().map(esc).join(', ')+'</small>'
+ const entries=s.tracts.map(t=>general[t[0]]).filter(a=>healthValue(a)!==null)
+ if(!entries.length)return '<strong>Health estimate unavailable</strong><small>No reporting tracts in this selection.</small>'
+ const vals=entries.map(healthValue).sort((a,b)=>a-b),years=[...new Set(entries.map(a=>a[0]))].sort()
+ const n=vals.length,sameYear=years.length===1,range=fmt(vals[0])+(vals.at(-1)===vals[0]?'':'–'+fmt(vals.at(-1)))+'%'
+ const head=sameYear?metricHeader(+midpoint(vals).toFixed(2),n===1?'of adults rate their health good or better':'median share of adults in good or better health','CDC PLACES · '+years[0]+' · '+n+' of '+s.tracts.length+' tracts with estimates'):'<strong>Different reporting years</strong><small>CDC PLACES · '+years.join(', ')+'</small>'
+ return head+'<details class=metricWhy><summary>Why this number?</summary><p>'+(n===1?'This is the estimate for the entire reporting tract.':sameYear?'Each intersecting tract with data counts once, even if only part of it falls inside. We take the middle estimate, averaging the middle pair for an even count.':'A single median is unavailable across different reporting years.')+'</p><p>Whole tract estimates span '+range+'. CDC models the percentage reporting fair or poor health. We subtract it from 100% to get the share in good or better health.</p><p>The shape selects tracts. It does not measure the health of the people inside the exact boundary or the effects of nearby sites.</p></details><button class=reviewTracts onclick="reviewTracts()">View tract data ('+n+')</button>'
+}
+function reviewTracts(){
+ const s=selection;if(!s)return
+ if(!$('tractList'))areaReport(true)
+ const group=$('tractList').closest('details')
+ group.open=true
+ const summary=group.querySelector('summary')
+ summary.focus({preventScroll:true});summary.scrollIntoView({block:'nearest'})
+}
+function tractBreakdown(t){
+ const id=t[0],value=healthValue(general[id])
+ return '<details class=tractRow><summary>'+esc(tractLabel(id))+' · '+(value===null?'No estimate':fmt(value)+'%')+'</summary><div></div></details>'
+}
+function populateTracts(){
+ const list=$('tractList'),s=selection
+ if(!list||!s||list.ready)return
+ list.ready=true
+ list.innerHTML=s.tracts.length?'<p class=hint>Estimated share of adults reporting good or better health. Choose a tract for the calculation, boundary and CDC data.</p>'+s.tracts.map(tractBreakdown).join(''):'No matching tracts'
+ list.querySelectorAll('.tractRow').forEach((group,i)=>group.addEventListener('toggle',()=>{
+ const slot=group.querySelector('div')
+ if(group.open&&!slot.hasChildNodes())slot.innerHTML=neighborhoodMarkup(s.tracts[i],true)+tractInfo(s.tracts[i],true)
+ }))
 }
 function areaNumbers(){
  const s=selection;if(!s||!$('areaHealth'))return
  const pending=s.progress.startsWith('Checking')
  const v=s.tracts.map(([id,m])=>(healthOverlay[id]?.values||m)?.[0]).filter(v=>v!==''&&v!=null&&Number.isFinite(+v)).map(Number)
- $('areaHealth').innerHTML=pending?s.progress:healthRange(s)+'<b>'+s.progress+s.tracts.length+' intersecting tracts</b><small>'+(v.length?'Adult cancer history · '+Math.min(...v)+'%'+(Math.max(...v)!==Math.min(...v)?' to '+Math.max(...v)+'%':'')+' across '+v.length+' reporting tracts':'Cancer estimates unavailable')+'</small><small>Whole tracts, not a rate for the shape.</small>'
+ $('areaHealth').innerHTML=pending?s.progress:healthRange(s)+(s.progress?'<small>Some tract boundaries were unavailable. Coverage is partial.</small>':'')+'<small>'+(v.length?'Adult cancer history · '+Math.min(...v)+'%'+(Math.max(...v)!==Math.min(...v)?' to '+Math.max(...v)+'%':'')+' across '+v.length+' reporting tracts':'Cancer estimates unavailable')+'</small><small>Estimates describe whole tracts.</small>'
  $('exportSelection').disabled=pending;$('pointExport').disabled=pending||!(s.sites.length+s.air.length+s.superfund.length+s.brown.length)
- if($('tractList')&&!pending)$('tractList').innerHTML=s.tracts.map(t=>tractInfo(t,false)).join('')||'No matching tracts'
+ if(!pending)populateTracts()
 }
 function areaReport(full=false){
  const s=selection;if(!s)return
  closeMenu();hide();const names=new Set()
  for(const d of s.sites)for(const r of d[7])if(d[0]===1||d[0]===0&&+r[4]>0)names.add(r[0])
  const line=(label,value)=>'<div class=hrow>'+label+'<b>'+value+'</b></div>'
- let html='<div class=cap>'+s.caption+' · all years & layers</div>'+airCard(s.air)+'<small>Includes hidden layers. Map filters do not apply.</small>'+types.map((name,i)=>line(name,s.sites.filter(d=>d[0]===i).length)).join('')+line('Superfund',cleanup.superfund.length?s.superfund.length:'—')+line('Brownfields',cleanup.brownfields.length?s.brown.length:'—')+line('MO site outlines touching area',moSites.length?s.mo.length:'—')+(names.size?'<p><b>Reported substances</b><br>'+[...names].slice(0,3).map(esc).join(' · ')+(names.size>3?' +'+(names.size-3):'')+'</p>':'')+'<div class=box id=areaHealth></div><button class=green id=exportSelection onclick="shapeCSV(false)">Export area CSV</button><div class=areaActions><button onclick="areaReport('+(!full)+')">'+(full?'Summary':'Full report')+'</button></div><details id=geoOptions><summary>GeoJSON for GIS</summary><div class=areaActions><button id=geoExport onclick="shapeFile()">Boundary</button><button id=pointExport onclick="shapeCSV(true)">Record points</button></div><small>One point per geolocated record. Several records can share a location. Whole-area health statistics and site outlines are listed in the CSV.</small></details>'
+ let html='<div class=cap>'+s.caption+' · all years & layers</div><div class=box id=areaHealth aria-live=polite></div>'+airCard(s.air)+'<small>Includes hidden layers. Map filters do not apply.</small>'+types.map((name,i)=>line(name,s.sites.filter(d=>d[0]===i).length)).join('')+line('Superfund',cleanup.superfund.length?s.superfund.length:'—')+line('Brownfields',cleanup.brownfields.length?s.brown.length:'—')+line('MO site outlines touching area',moSites.length?s.mo.length:'—')+(names.size?'<p><b>Reported substances</b><br>'+[...names].slice(0,3).map(esc).join(' · ')+(names.size>3?' +'+(names.size-3):'')+'</p>':'')+'<button class=green id=exportSelection onclick="shapeCSV(false)">Export area CSV</button><div class=areaActions><button onclick="areaReport('+(!full)+')">'+(full?'Summary':'Full report')+'</button></div><details id=geoOptions><summary>GeoJSON for GIS</summary><div class=areaActions><button id=geoExport onclick="shapeFile()">Boundary</button><button id=pointExport onclick="shapeCSV(true)">Record points</button></div><small>One point per geolocated record. Several records can share a location. Whole-area health statistics and site outlines are listed in the CSV.</small></details>'
  if(full){
  const section=(title,items)=>'<details class=reportGroup><summary>'+title+'</summary>'+items+'</details>'
  html+=section('Reporting locations · '+s.sites.length,s.sites.map((d,i)=>'<button class=result onclick="openSiteRows('+i+')">'+esc(d[1])+' · '+d[7].length+' rows</button>'+locateButton([d[4],d[5]],d[1],types[d[0]])).join(''))+section('Air readings · '+s.air.length,s.air.map(a=>'<p>'+esc(a.name)+' · '+a.aqi+' AQI · '+esc(a.observed)+'</p>'+locateButton([a.lat,a.lon],a.name,'Air quality area',12)).join(''))+section('EPA cleanup records',[...s.brown,...s.superfund].map(a=>'<p>'+esc(a[2])+' · '+esc(a[4])+' '+esc(a[5])+'</p>'+siteActions(a)).join(''))+section('Missouri cleanup sites',s.mo.map(a=>'<p>'+esc(a[0])+' · '+esc(a[1])+'</p>'+locateButton(a[3].getCenter(),a[0],'Site bounds center',14)).join(''))+section('Whole tract estimates','<div id=tractList></div>')+section('Whole county cancer rates',s.counties.map(f=>mini(f,true)).join(''))+'<button onclick="sources.showModal()">Sources & coverage</button>'
@@ -417,7 +513,7 @@ const src=['https://data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2
 function render(){
  repaintSites()
  if(map.getZoom()>=9)scoreAt($('scoreMain'),map.getCenter())
- else{$('scoreMain').dataset.tick='';$('scoreMain').textContent='Zoom in to see a neighborhood estimate.'}
+ else{$('scoreMain').source=null;$('scoreMain').dataset.tick='';$('scoreMain').textContent='Zoom in to see a neighborhood estimate.'}
 
  $('dates').lastChild.textContent=+$('start').value===1957&&+$('end').value===maxYear?'Dates':$('start').value+'–'+$('end').value
 
@@ -615,11 +711,12 @@ function quick(p,label,d=null){
  const {sites,local,names}=nearbyCheck(p,d)
  quickState={p,label,d,sites,local,names}
  const miles=x=>x<.05?'under 0.05 mi':x.toFixed(2)+' mi'
- let html='<div class=cap id=quickLabel>'+esc(d?types[d[0]]+' · '+years(d):'Selected place')+'</div>'
+ let html='<div class=cap id=quickLabel>'+esc(d?types[d[0]]+' · '+years(d):'Neighborhood health')+'</div>'
  if(d){
   let r=d.matches.slice().sort((a,b)=>Number(b.at(-1))-Number(a.at(-1)))[0]
   html+='<div class=box><strong>'+esc(r[0])+'</strong><br>'+esc(d[0]===0?fmt(+r[4])+' '+r[3]+' on site · '+r[7]:d[0]===1?r[3]+' '+r[4]+' · '+r[5]+' · '+r[9]:'NOAA case opened '+d[6])+'</div>'
  }
+ if(!d)html+='<div id=scoreQuick></div>'
  html+='<div class=line><strong>Search radius</strong><select id=radiusChoice aria-label="Nearby search distance" onchange="rangeMiles=+this.value;quick(quickState.p,quickState.label,quickState.d);document.getElementById(&quot;radiusChoice&quot;).focus()">'+[1,3,5,10].map(n=>'<option value="'+n+'" '+(rangeMiles===n?'selected':'')+'>'+n+' mi</option>').join('')+'</select></div>'
  html+='<button class=radiusBtn id=useRadius onclick="radiusArea(quickState.p,rangeMiles)">Map &amp; analyze this '+rangeMiles+' mi radius</button>'
  if(!d)html+=airCard(airNow.filter(v=>map.distance(p,[v.lat,v.lon])<=rangeMiles*1609.344))
@@ -629,7 +726,7 @@ function quick(p,label,d=null){
   html+='<div class=quickRow><div><b>'+title+'</b><small>'+(!cleanup[key]?.length?'Source unavailable':hit?esc(hit.a[2])+' · '+miles(hit.miles):'None in these records')+'</small>'+(hit?locateButton([hit.a[0],hit.a[1]],hit.a[2],title):'')+'</div><strong>'+(cleanup[key]?.length?sites[key].length:'—')+'</strong></div>'
  }
  html+='<p class=hint>Distance to an EPA point does not measure exposure.</p>'
- if(!d)html+='<div class=cap>Community health · center tract</div><div id=scoreQuick></div><div class=hint id=briefCancer></div>'
+ if(!d)html+='<div class=hint id=briefCancer></div>'
  if(!d)html+='<div class=cap>Nearby records · filtered</div>'+types.map((name,i)=>'<div class=hrow>'+name+'<b>'+local.filter(x=>x[0]===i).length+'</b></div>').join('')
  if(names.length)html+='<div class=cap>'+(d?'Selected record':'Nearby reports')+' · substances</div><p>'+names.slice(0,3).map(esc).join(' · ')+(names.length>3?' +'+(names.length-3):'')+'</p>'
  html+='<button class=green id=fullReport onclick="fullReport()">Full report &amp; sources</button>'
@@ -1126,7 +1223,7 @@ body.dark :focus-visible{outline-color:#ffda87!important}
 #card .airCard .cap{margin:0 0 6px}
 #card .airCard small,#syncPanel small{display:block;font-size:14px;line-height:1.45;margin-top:5px}
 #card .radiusBtn,#centerRadius{width:100%;min-height:44px;background:var(--soft);color:var(--accent);border:1px solid var(--accent);margin-top:8px;font-size:15px}
-#shapeChoices:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr)}
+#shapeChoices:not([hidden]){display:grid;grid-template-columns:repeat(2,1fr)}
 #centerRadius{grid-column:1/-1;margin:0 0 4px}
 #drawBar #shapeChoices button{padding-inline:5px}
 #side #feedButton{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;background:transparent;border:0;color:var(--accent);padding:4px 1px;margin:-8px 0 7px}
@@ -1138,4 +1235,34 @@ body.dark :focus-visible{outline-color:#ffda87!important}
 #surface #drawBar{width:min(360px,96%)}
 #card .airCard .dot{margin-right:7px}
 #card #briefCancer{padding-bottom:10px}
+
+/* Present the same measure in the sidebar, place report and selected area. */
+.metricHead{display:flex;gap:12px;align-items:center;text-align:left;padding-bottom:5px}
+.metricHead strong,#card .metricHead strong,#side .metricHead strong{font-size:32px;line-height:1.14;font-weight:710;letter-spacing:-1.2px;color:var(--text);font-variant-numeric:tabular-nums}
+.metricHead span{font-size:15px;line-height:1.28;font-weight:580;color:var(--text)}
+.metricHead+small{display:block}
+.measureTrack{height:6px;border-radius:6px;background:var(--line);margin:17px 7px 9px;position:relative}
+.measureTrack>*{position:absolute;display:block}
+.measureTrack i{height:100%;background:var(--accent);border-radius:6px}
+.measureTrack em{height:16px;width:2px;top:-5px;background:var(--muted);margin-left:-1px}
+.measureTrack b,#card .measureTrack b{width:12px;height:12px;margin:0 0 0 -6px;top:-3px;border-radius:50%;background:var(--accent);border:2px solid var(--low)}
+.measureKey{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.measureKey span:first-child{color:var(--accent);font-weight:620}
+.compareText{margin:6px 0 0;font-size:14px;font-weight:650}
+.metricWhy summary,.tractRow>summary,#card .metricWhy summary,#side .metricWhy summary{color:var(--accent);min-height:44px;padding:11px 0;font-size:15px;cursor:pointer;line-height:1.45}
+.metricWhy p,#card .metricWhy p,#side .metricWhy p{font-size:15px;line-height:1.5;margin:0 0 10px}
+#card .metricWhy p strong{font-size:inherit}
+.tractRow{border-bottom:1px solid var(--line);padding-left:6px}
+.metricLinks{display:flex;gap:20px;flex-wrap:wrap}
+.metricLinks a{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
+#card .traceTract,#side .traceTract,#card .reviewTracts{padding:9px 12px;border-radius:10px;min-height:44px;background:var(--soft);color:var(--accent);border:1px solid transparent;font-size:14px;font-weight:650}
+#side #healthHero .briefLink{display:inline-block;margin-left:10px;font-size:14px}
+#card #scoreQuick,#card #areaHealth{padding:14px;border:1px solid var(--line);background:var(--low);border-radius:14px;margin:8px 0 12px}
+#card #areaHealth .reviewTracts{margin:0 0 10px}
+#surface #placeBar #externalPlace[hidden]{display:none}
+#card .airCard summary{font-size:14px;color:var(--accent);padding:11px 0 6px;min-height:44px}
+#card .airCard p{font-size:14px;margin:4px 0}
+#card .airCard a{display:inline-block;min-height:44px;padding-top:10px}
+#card .missing{margin:6px 0 9px}
+@media(max-width:375px){.metricHead span{font-size:14px}#card .metricHead strong{font-size:28px}}
 </style></html>
