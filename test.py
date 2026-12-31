@@ -383,6 +383,8 @@ def main():
                 assert t.evaluate("selection.caption==='3 mi radius' && selection.kind==='Circle'")
                 assert t.evaluate("Math.abs(map.distance(quickState.p,selection.ll[0])-3*1609.344)<.1")
                 assert "CDC PLACES" in t.inner_text("#areaHealth")
+                assert t.locator("#areaHealth .metricHead strong").evaluate("(el)=>el.offsetHeight<parseFloat(getComputedStyle(el).lineHeight)*1.2")
+                assert t.locator("#areaHealth .metricHead").evaluate("(el)=>el.scrollWidth<=el.clientWidth+1")
                 screenshot(t,"radius-check")
                 checkpoint("Check feed integrity, deferred installation and offline behavior")
                 import json, gzip, hashlib, datetime as dt

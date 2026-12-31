@@ -239,7 +239,7 @@ function metricHeader(value,label,sub){
 function comparison(value,ci,ref){
  if(!ref||!ci)return ''
  const level=ci[1]<ref.value?'Below the median':ci[0]>ref.value?'Above the median':'Range includes median'
- return '<div class=measureTrack aria-hidden=true><i style="left:'+ci[0]+'%;width:'+(ci[1]-ci[0])+'%"></i><em style="left:'+ref.value+'%"></em><b style="left:'+value+'%"></b></div><div class=measureKey><span>Estimate '+fmt(value)+'%</span><span>U.S. tract median '+fmt(ref.value)+'%</span></div><div class=compareText>'+level+'</div>'
+ return '<div class=measureTrack aria-hidden=true><i style="left:'+ci[0]+'%;width:'+(ci[1]-ci[0])+'%"></i><em style="left:'+ref.value+'%"></em><b style="left:'+value+'%"></b></div><div class=measureKey><span>Local '+fmt(value)+'%</span><span>U.S. tract median '+fmt(ref.value)+'%</span></div><div class=compareText>'+level+'</div>'
 }
 function neighborhoodMarkup(t,detail=false){
  const id=t?.[0],row=general[id],v=healthValue(row)
@@ -452,8 +452,8 @@ function healthRange(s){
  if(!entries.length)return '<strong>Health estimate unavailable</strong><small>No reporting tracts in this selection.</small>'
  const vals=entries.map(healthValue).sort((a,b)=>a-b),years=[...new Set(entries.map(a=>a[0]))].sort()
  const n=vals.length,sameYear=years.length===1,range=fmt(vals[0])+(vals.at(-1)===vals[0]?'':'–'+fmt(vals.at(-1)))+'%'
- const head=sameYear?metricHeader(+midpoint(vals).toFixed(2),n===1?'of adults rate their health good or better':'median share of adults in good or better health','CDC PLACES · '+years[0]+' · '+n+' of '+s.tracts.length+' tracts with estimates'):'<strong>Different reporting years</strong><small>CDC PLACES · '+years.join(', ')+'</small>'
- return head+'<details class=metricWhy><summary>Why this number?</summary><p>'+(n===1?'This is the estimate for the entire reporting tract.':sameYear?'Each intersecting tract with data counts once, even if only part of it falls inside. We take the middle estimate, averaging the middle pair for an even count.':'A single median is unavailable across different reporting years.')+'</p><p>Whole tract estimates span '+range+'. CDC models the percentage reporting fair or poor health. We subtract it from 100% to get the share in good or better health.</p><p>The shape selects tracts. It does not measure the health of the people inside the exact boundary or the effects of nearby sites.</p></details><button class=reviewTracts onclick="reviewTracts()">View tract data ('+n+')</button>'
+ const head=sameYear?metricHeader(Math.round(midpoint(vals)*10+1e-8)/10,n===1?'of adults rate their health good or better':'median share in good or better health','CDC PLACES · '+years[0]+' · '+n+' of '+s.tracts.length+' tracts with estimates'):'<strong>Different reporting years</strong><small>CDC PLACES · '+years.join(', ')+'</small>'
+ return head+'<details class=metricWhy><summary>Why this number?</summary><p>'+(n===1?'This is the estimate for the entire reporting tract.':sameYear?'Each tract with data counts once, even when the boundary only clips it. We take the middle estimate for adults, averaging the middle pair for an even count and rounding to one decimal place.':'A single median is unavailable across different reporting years.')+'</p><p>Whole tract estimates span '+range+'. CDC models the percentage reporting fair or poor health. We subtract it from 100% to get the share in good or better health.</p><p>The shape selects tracts. It does not measure the health of the people inside the exact boundary or the effects of nearby sites.</p></details><button class=reviewTracts onclick="reviewTracts()">View tract data ('+n+')</button>'
 }
 function reviewTracts(){
  const s=selection;if(!s)return
@@ -1238,7 +1238,7 @@ body.dark :focus-visible{outline-color:#ffda87!important}
 
 /* Present the same measure in the sidebar, place report and selected area. */
 .metricHead{display:flex;gap:12px;align-items:center;text-align:left;padding-bottom:5px}
-.metricHead strong,#card .metricHead strong,#side .metricHead strong{font-size:32px;line-height:1.14;font-weight:710;letter-spacing:-1.2px;color:var(--text);font-variant-numeric:tabular-nums}
+.metricHead strong,#card .metricHead strong,#side .metricHead strong{white-space:nowrap;flex:none;font-size:32px;line-height:1.14;font-weight:710;letter-spacing:-1.2px;color:var(--text);font-variant-numeric:tabular-nums}
 .metricHead span{font-size:15px;line-height:1.28;font-weight:580;color:var(--text)}
 .metricHead+small{display:block}
 .measureTrack{height:6px;border-radius:6px;background:var(--line);margin:17px 7px 9px;position:relative}
