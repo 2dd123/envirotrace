@@ -47,8 +47,23 @@ header .green,.green,#bar button,.modes button.active{background:var(--accent);c
 #areaCSV{font-size:12px}#overview{margin-top:7px}
 @media(max-width:750px){#q{font-size:16px}#sourceStatus{margin-top:8px}#mapPlace{max-width:184px}#side{padding:16px 18px}#legend{max-width:180px;font-size:10px;padding:8px;bottom:133px}#counter{max-width:210px}#card{max-height:76%;top:22%}#mobile{font-weight:700}}
 </style>
-<header><button id=brandButton onclick="openInfo('About')" aria-label="About 2D Automated Solutions"><span class=twoD aria-hidden=true>2D</span><span class=brandStack><b class=appName>EnviroTrace</b><small>by 2D Automated Solutions</small></span></button><span style="flex:1"></span><button id=theme aria-label="Dark mode" title="Toggle color theme" aria-pressed="false" onclick="theme()">Dark</button><button id=mobile>Search</button><button id=usView aria-label="Reset to United States view" onclick="home()"><span class=long>U.S. view</span><span class=short>U.S.</span></button><button id=sourcesBtn class=green aria-haspopup=dialog onclick="openInfo()">Sources</button></header>
-<main><aside id=side><div class=line><strong>Find a place</strong><button id=reset onclick="resetAll()">Reset</button></div>
+<style>
+#startup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#152d3c,#071521 72%);color:#eff8fc;font:16px/1.55 system-ui,sans-serif;text-align:center;padding:18px;overflow:auto}
+#startup .startMark{margin:0 auto 18px;display:grid;place-items:center;width:50px;height:50px;border-radius:14px;background:linear-gradient(140deg,#4dd9ee,#366aea);color:#0b2144;font-size:21px;font-weight:900}
+#startup strong{font-size:clamp(25px,6vw,32px);letter-spacing:-.8px}
+#startup p{color:#c0d6e1;font-size:15px;margin:4px auto 16px;max-width:28em}
+#startup progress{width:min(245px,78vw);height:6px;accent-color:#71dfce}
+#startup button{margin:18px auto 0;min-height:44px;border:0;padding:11px 20px;border-radius:12px;background:#71dfce;color:#0c2033;font-size:15px;cursor:pointer}
+#startup [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){#startup progress{display:none}}
+</style>
+<div id=startup><div><span class=startMark aria-hidden=true>2D</span><strong class=appName>EnviroTrace</strong>
+<p id=startText role=status>Loading U.S. environmental records…</p>
+<progress aria-labelledby=startText></progress>
+<noscript>Turn on JavaScript to use this map.</noscript>
+<button hidden id=startRetry onclick="location.reload()">Try again</button></div></div>
+<header inert><button id=brandButton onclick="openInfo('About')" aria-label="About 2D Automated Solutions"><span class=twoD aria-hidden=true>2D</span><span class=brandStack><b class=appName>EnviroTrace</b><small>by 2D Automated Solutions</small></span></button><span style="flex:1"></span><button id=theme aria-label="Dark mode" title="Toggle color theme" aria-pressed="false" onclick="theme()">Dark</button><button id=mobile>Search</button><button id=usView aria-label="Reset to United States view" onclick="home()"><span class=long>U.S. view</span><span class=short>U.S.</span></button><button id=sourcesBtn class=green aria-haspopup=dialog onclick="openInfo()">Sources</button></header>
+<main inert><aside id=side><div class=line><strong>Find a place</strong><button id=reset onclick="resetAll()">Reset</button></div>
 <div id=searchLine><input id=q type=search aria-label="Search by city, state, ZIP, address or coordinates" placeholder="City, state, ZIP or address" autocomplete=off><button id=findBtn class=green onclick="findPlace()" disabled>Find</button></div>
 
 <div id=note class=hint role=status aria-live=polite></div><div id=placeChoices aria-label="Matching places"></div>
@@ -131,7 +146,24 @@ header .green,.green,#bar button,.modes button.active{background:var(--accent);c
 <details class=infoBlock><summary>Leaflet license</summary><small>LICENSE_TEXT</small></details>
 </section>
 </div></dialog>
-<script>LEAFJS
+<script>
+if(location.hash==='#brief')document.querySelector('#startup .appName').textContent='EnviroBrief'
+function reportStartIssue(failed){
+ const screen=document.getElementById('startup')
+ if(!screen||screen.dataset.failed)return
+ if(failed){screen.dataset.failed='yes';screen.querySelector('progress').hidden=true}
+ document.getElementById('startText').textContent=failed?'The map could not load. Check your connection and try again in a current browser.':'Still loading U.S. records. On a slow connection, the first visit can take a little longer.'
+ document.getElementById('startRetry').hidden=false
+}
+const startDelay=setTimeout(()=>reportStartIssue(false),18000)
+window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')reportStartIssue(true)},true)
+function finishStartup(){
+ clearTimeout(startDelay)
+ document.querySelector('header').removeAttribute('inert')
+ document.querySelector('main').removeAttribute('inert')
+ document.getElementById('startup').remove()
+}
+LEAFJS
 </script><script>
 const $=id=>document.getElementById(id),types=['Industrial reports','Air monitors','NOAA incidents'],colors=['#007c73','#5452bd','#dc572b'],fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:7}),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\bsaint\b/g,'st').trim()
 const map=L.map('map',{zoomControl:false,minZoom:0,maxZoom:17,zoomSnap:.25,preferCanvas:true,zoomAnimation:true,fadeAnimation:false,maxBounds:[[-25,-215],[85,210]]})
@@ -1002,10 +1034,10 @@ async function boot(){
  $('layers').innerHTML=types.map((t,i)=>'<label><input type=checkbox id=on'+i+' checked onchange="apply(false)"><i class=dot style="background:'+colors[i]+'"></i>'+t+'<small id=n'+i+'></small></label>').join('')+'<small>Dark blue clusters combine layers.</small>'
  $('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();findPlace()}else if(e.key==='Escape'){$('placeChoices').replaceChildren();cancelSearch()}};$('q').oninput=suggestPlaces;$('sub').oninput=()=>apply(false);$('sub').onkeydown=e=>{if(e.key==='Enter')apply(false)}
  $('state').onchange=()=>{cancelSearch();$('q').value='';$('placeChoices').replaceChildren();apply()};$('medium').onchange=()=>apply(false)
- map.on('moveend',render);map.on('click',()=>{if(!$('card').hidden&&!$('areaHealth'))hide()});resetAll();startFeeds();if(location.hash==='#streams')streamExample();if(location.hash==='#cleanup')cleanupExample();infoHash()
+ map.on('moveend',render);map.on('click',()=>{if(!$('card').hidden&&!$('areaHealth'))hide()});resetAll();finishStartup();startFeeds();if(location.hash==='#streams')streamExample();if(location.hash==='#cleanup')cleanupExample();infoHash()
 }
 window.addEventListener('hashchange',()=>{if(lastScan&&location.hash==='#cleanup')cleanupExample()})
-boot().catch(e=>{$('recordCount').textContent='Open this file in a current browser. '+e;console.error(e)})
+boot().catch(e=>{reportStartIssue(true);$('recordCount').textContent='Open this file in a current browser. '+e;console.error(e)})
 </script><style>.leaflet-tooltip.num{border:0;background:none;box-shadow:none;color:white;font:bold 12px Arial;padding:0;pointer-events:none}
 /* Keep map panes and Leaflet controls behind the mobile search drawer. */
 #surface{isolation:isolate;min-width:0}

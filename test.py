@@ -61,7 +61,23 @@ def main():
                 # Wait for the complete render, not merely the first populated health card.
                 t.wait_for_function("() => Boolean(lastScan) || document.querySelector('#recordCount').textContent.startsWith('Open this file')", timeout=30000)
                 assert t.evaluate("Boolean(lastScan)"), t.inner_text("#recordCount")
+                assert t.locator("#startup").count()==0 and t.locator("header[inert],main[inert]").count()==0
                 screenshot(t, "initial")
+                # Isolate the loading UI from the large inline dataset for this test.
+                startup=b.new_page(viewport={"width":360,"height":720})
+                try:
+                    shell=Path("EnviroTrace-v5.html").read_text().split("function finishStartup(){",1)[0]
+                    assert "reportStartIssue" in shell
+                    startup.set_content(shell+"</script>")
+                    assert startup.is_visible("#startup") and not startup.is_visible("#startRetry")
+                    assert startup.locator("header[inert],main[inert]").count()==2
+                    startup.evaluate("reportStartIssue(false)")
+                    assert startup.is_visible("#startRetry") and "Still loading" in startup.inner_text("#startText")
+                    screenshot(startup,"mobile-loading")
+                    startup.evaluate("reportStartIssue(true)")
+                    assert not startup.is_visible("#startup progress") and "could not load" in startup.inner_text("#startText")
+                finally:
+                    startup.close()
                 checkpoint("Source directory, identity and information tab navigation")
                 t.click("#sourcesBtn")
                 assert t.locator("#sourceRows details").count()>=20

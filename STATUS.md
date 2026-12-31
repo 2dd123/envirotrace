@@ -142,3 +142,5 @@ V19 run 52995771304 passed including snapshot persistence. The build imported 3,
 V20 candidate. Contextual scale actions, return to view, 50-mile limit for suggesting nearby air observations, source catalog with check dates and references, map guide, private preview terms and privacy, company identity and optional naming study. Syntax checks passed. Test both empty coverage and zoom-limited views, keyboard and phone layouts before owner-only deployment.
 
 V20 phone QA caught a clipped Sources button at 390 px. Tightened spacing, adjusted the 2D mark on the narrowest screens, and added 320–768 px header checks before private delivery.
+
+V20 header regression passed on 320, 360, 375, 390, 412, 430 and 768 px. The private package still has a large offline dataset. Added a first-load status, disabled inactive controls during startup, and provided a retry for slow or failed loads. Validate the recovery UI before updating the owner preview.
