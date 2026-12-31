@@ -44,6 +44,70 @@ def main():
             checkpoint("Launch Chromium")
             b = p.chromium.launch(executable_path=os.getenv("ENVIROTRACE_CHROMIUM") or None, args=["--no-sandbox"], timeout=30000)
             try:
+                checkpoint("Verify hosted build, deferred tracts, retry and two-place comparison")
+                w=b.new_page(viewport={"width":390,"height":844},accept_downloads=True)
+                w.set_default_timeout(13000)
+                web_errors=[]
+                w.on("pageerror",lambda err:web_errors.append(str(err)))
+                w.route("https://**/*",lambda route:route.abort())
+                requested=[]
+                def track(route):
+                    requested.append(route.request.url)
+                    if 'tracts-26-' in route.request.url: route.abort()
+                    else: route.continue_()
+                w.route("**/data/tracts-*",track)
+                try:
+                    w.goto(f"http://127.0.0.1:{server.server_port}/web/index.html",wait_until="domcontentloaded",timeout=30000)
+                    w.wait_for_function("()=>Boolean(lastScan)",timeout=35000)
+                    assert not requested, requested
+                    assert w.evaluate("Object.keys(censusDirectory.places).length>=30000 && Object.keys(censusDirectory.counties).length>3100")
+                    assert w.evaluate("placeMatches('St Louis MO').exact.some(a=>a.gid==='2965000')")
+                    assert w.evaluate("placeMatches('San Juan PR').partial.length>0 && placeMatches('Honolulu HI').exact.length>0")
+                    assert w.evaluate("placeMatches('Detroit MI').exact.length===1 && placeMatches('Detroit MI').exact[0].gid==='2622000'")
+                    assert not w.evaluate("aqiRecent({observed:new Date(Date.now()+3600000).toISOString(),aqi:80})")
+                    w.click("#mobile")
+                    w.fill("#q","Detroit MI")
+                    w.press("#q","Enter")
+                    w.wait_for_selector("#scoreQuick .missing")
+                    assert "Try again" in w.inner_text("#scoreQuick")
+                    assert all("tracts-26-" in url for url in requested)
+                    w.unroute("**/data/tracts-*")
+                    w.click("#scoreQuick button")
+                    w.wait_for_selector("#scoreQuick .metricHead")
+                    assert "Census place" in w.inner_text("#aboutCenter")
+                    w.click("#compareHere")
+                    assert w.is_visible("#pairPrompt") and w.evaluate("document.activeElement.id==='q'")
+                    w.fill("#q","St Louis MO")
+                    w.press("#q","Enter")
+                    w.wait_for_selector("#pairCSV:enabled")
+                    assert w.locator("#pairedData tbody").count()==7
+                    assert w.evaluate("loadedRegions.size===2 && pairA.origin.gid==='2622000' && pairB.origin.gid==='2965000'")
+                    assert w.evaluate("document.querySelector('#card').scrollWidth<=$('card').clientWidth+1")
+                    screenshot(w,"mobile-compare")
+                    w.select_option("#pairDistance","5")
+                    w.wait_for_selector("#pairCSV:enabled")
+                    with w.expect_download() as dl: w.click("#pairCSV")
+                    comparison=read_csv(dl.value)
+                    assert len(comparison)==14 and all(row['source_url'].startswith('https://') for row in comparison)
+                    assert all(row['radius_miles']=='5' for row in comparison if row['scope']=='Radius')
+                    assert len({row['place'] for row in comparison})==2
+                    assert all(row['value'] and row['period_or_time'] for row in comparison if row['scope']=='Whole tract at point')
+                    w.locator(".pairPlace").first.click()
+                    assert w.is_visible("#returnPair")
+                    w.click("#returnPair")
+                    w.wait_for_selector("#pairCSV:enabled")
+                    w.set_viewport_size({"width":1440,"height":940})
+                    screenshot(w,"desktop-compare")
+                    w.locator("#duoReport .pairBottom button").filter(has_text="Clear").click()
+                    assert w.evaluate("!pairA&&!pairB&&$('pairPrompt').hidden")
+                    assert not web_errors, web_errors
+                    checkpoint("Hosted package and comparison passed. No tract file at startup. 14 labeled CSV rows, two states")
+                except Exception:
+                    checkpoint("Hosted errors "+str(web_errors))
+                    screenshot(w,"web-diagnostic")
+                    raise
+                finally:
+                    w.close()
                 t = b.new_page(viewport={"width": 1440, "height": 940}, accept_downloads=True)
                 t.set_default_timeout(18000)
                 errors = []
@@ -547,7 +611,7 @@ def main():
                 t.fill("#q","Detroit")
                 screenshot(t, "mobile-search")
                 assert t.locator(".place-result").count()>0
-                t.locator(".place-result").first.click()
+                t.locator(".place-result").filter(has_text="Detroit, MI").first.click()
                 assert not t.is_visible("#side")
                 assert "detroit" in t.inner_text("#mapPlace").lower()
                 assert t.is_visible("#fullReport")

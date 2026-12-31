@@ -136,6 +136,7 @@ const sourceGroups=[
   ['chem','National Cancer Institute','Health evidence for selected chemicals','https://www.cancer.gov/about-cancer/causes-prevention/risk/substances']
  ]],
  ['Maps & search',[
+  ['gazetteer','Census places & counties','Reference points for city, town and county searches','https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html'],
   ['tiles','USGS The National Map','Topographic basemap and aerial imagery',tileRoot+'USGSTopo/MapServer',['Imagery',tileRoot+'USGSImageryOnly/MapServer']],
   ['tract','U.S. Census Bureau · geography','Generalized census tract boundaries and ZIP area reference points','https://www2.census.gov/geo/tiger/GENZ2023/shp/',['ZIP areas','https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_zcta_national.zip']],
   ['geocoder','U.S. Census Geocoder','Optional online address lookup','https://geocoding.geo.census.gov/geocoder/'],
@@ -156,7 +157,11 @@ function renderSourceStatus(){
   for(const [k,title,description,url,...extras] of items){
    const def=sourceDefinitions.find(x=>x[0]===k),meta=sourceMeta[k],el=document.createElement('details')
    el.className=def?'sourceRow':'otherSource';el.dataset.key=k;el.open=wasOpen.has(k)
-   const status=!def?(['tiles','hydro','attains','geocoder'].includes(k)?'On request':'Reference'):!meta?'Bundled':/unsuccessful|failed/i.test(meta.summary)?'Check failed':k==='nci'?'2019–23':'Import'
+   if(k==='gazetteer'&&censusDirectory){
+    const y=censusDirectory.year, base='https://www2.census.gov/geo/docs/maps-data/data/gazetteer/'+y+'_Gazetteer/'+y+'_Gaz_'
+    extras.push([y+' places',base+'place_national.zip'],[y+' counties',base+'counties_national.zip'])
+   }
+   const status=k==='gazetteer'&&censusDirectory?('Census '+censusDirectory.year):!def?(['tiles','hydro','attains','geocoder'].includes(k)?'On request':'Reference'):!meta?'Bundled':/unsuccessful|failed/i.test(meta.summary)?'Check failed':k==='nci'?'2019–23':'Import'
    el.innerHTML='<summary><span><strong>'+esc(title)+'</strong><small>'+esc(description)+'</small></span></summary>'+
     '<div class=detailsBody><span class=sourceTag>'+status+'</span>'+
     (meta?'<p>'+esc(meta.summary)+'</p><small>Checked '+stamp(meta.checkedAt)+'</small>'+(meta.importedAt?'<small>Imported '+stamp(meta.importedAt)+'</small>':''):'')+
@@ -212,7 +217,7 @@ for(const a of $('sources').querySelectorAll('a[href^="https"]')){a.target='_bla
 function brandVariant(){
  const name=location.hash==='#brief'?'EnviroBrief':'EnviroTrace'
  for(const el of document.querySelectorAll('.appName'))el.textContent=name
- document.title=name+' V20 • United States'
+ document.title=name+' V21 • United States'
 }
 function infoHash(){
  brandVariant()

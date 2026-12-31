@@ -13,6 +13,7 @@ on:
       - 'map-tools.js'
       - 'regions.js'
       - 'guide.js'
+      - 'brief.js'
       - 'test.py'
       - 'refresh_sources.py'
       - 'test_refresh.py'
@@ -48,20 +49,25 @@ jobs:
         env:
           ENVIROTRACE_SCREENSHOTS: '1'
         run: timeout --kill-after=10s 295s python -u test.py
-      - run: cp EnviroTrace-v5.html EnviroTrace-v20-preview.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EnviroTrace-v21-web
+          path: web/
+          if-no-files-found: error
+      - run: cp EnviroTrace-v5.html EnviroTrace-v21-preview.html
       - run: |
           python -c 'import json; print(json.dumps(json.load(open("source_updates.json")).get("status",{}),indent=2))' > source-status.json
       - uses: actions/upload-artifact@v4
         with:
-          name: EnviroTrace-v20-tested-preview
+          name: EnviroTrace-v21-tested-preview
           path: |
-            EnviroTrace-v20-preview.html
+            EnviroTrace-v21-preview.html
             source-status.json
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: EnviroTrace-v20-screen-examples
+          name: EnviroTrace-v21-screen-examples
           path: test-screenshots/*.png
           if-no-files-found: warn
       - name: Persist successfully tested source snapshot
