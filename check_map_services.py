@@ -30,8 +30,22 @@ def check(url):
 if __name__=='__main__':
     params=urlencode(dict(where="isimpaired='Y'",geometry=bbox,inSR=4326,geometryType='esriGeometryEnvelope',spatialRel='esriSpatialRelIntersects',outFields='*',outSR=4326,geometryPrecision=5,maxAllowableOffset=0.00015,resultRecordCount=200,f='json'))
     urls=[s+'/1/query?'+params for s in ['https://gispub.epa.gov/arcgis/rest/services/OW/ATTAINS_Assessment/MapServer','https://geopub.epa.gov/ArcGIS/rest/services/NEPAssist/Water/MapServer']]
-    urls+=['https://basemap.nationalmap.gov/arcgis/rest/services/'+s+'/MapServer/tile/11/785/510' for s in ['USGSImageryOnly','USGSImageryTopo','USGSTopo']]
-    with ThreadPoolExecutor(5) as pool:
+    urls+=['https://basemap.nationalmap.gov/arcgis/rest/services/'+s+'/MapServer/tile/11/785/510' for s in ['USGSImageryOnly','USGSTopo']]
+    with ThreadPoolExecutor(4) as pool:
         ok=list(pool.map(check,urls))
-    if not (any(ok[:2]) and any(ok[2:4])):
+    base=urls[0].split('?')[0]
+    for region,extent in [('Pacific','-122.50,37.32,-121.89,37.85'),('Northeast','-74.2,40.68,-73.84,40.94'),('Southeast','-84.55,33.63,-84.23,33.90'),('Hawaii','-158,21.26,-157.75,21.4'),('Alaska','-150.2,61.1,-149.7,61.3')]:
+        try:
+            query=urlencode(dict(where="isimpaired='Y'",geometry=extent,inSR=4326,geometryType='esriGeometryEnvelope',spatialRel='esriSpatialRelIntersects',returnCountOnly='true',f='json'))
+            with urlopen(base+'?'+query,timeout=9) as r: print(region,json.load(r))
+        except Exception as e: print(region,str(e)[:160])
+    stats=[dict(statisticType='count',onStatisticField='OBJECTID',outStatisticFieldName='segments')]
+    for endpoint in urls[:2]:
+        try:
+            query=urlencode(dict(where="isimpaired='Y'",outStatistics=json.dumps(stats,separators=(',',':')),groupByFieldsForStatistics='state',returnGeometry='false',f='json'))
+            with urlopen(endpoint.split('?')[0]+'?'+query,timeout=20) as r:
+                result=json.load(r)
+                print('US aggregate',json.dumps([x['attributes'] for x in result.get('features',[])])[:3400],result.get('error'))
+        except Exception as e: print(str(e)[:130])
+    if not (any(ok[:2]) and ok[2]):
         raise SystemExit('Check available map sources')
