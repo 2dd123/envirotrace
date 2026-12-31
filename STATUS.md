@@ -116,3 +116,5 @@ V17 run 52867460059 passed. Verified CDC GHLTH query, neighborhood calculation, 
 V18 map service preflight. Added a read-only diagnostic for USGS imagery and two EPA stream services. Check availability and field semantics before implementing a viewport layer. Keep V17 owner-only preview during testing.
 
 V18 map check. Both EPA services returned impaired lines, cycle fields and cause metadata. USGS imagery and topo returned tiles. Avoid unavailable imagery-topo endpoint. Check additional regions and national state counts.
+
+National stream check ran across five regional samples. The EPA line service returned 48 state codes plus DC and Guam. Check area and point geometry for states with no line records before finalizing coverage.

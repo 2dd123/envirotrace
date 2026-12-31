@@ -40,12 +40,15 @@ if __name__=='__main__':
             with urlopen(base+'?'+query,timeout=9) as r: print(region,json.load(r))
         except Exception as e: print(region,str(e)[:160])
     stats=[dict(statisticType='count',onStatisticField='OBJECTID',outStatisticFieldName='segments')]
-    for endpoint in urls[:2]:
+    for endpoint in [urls[0],urls[0].replace('/1/query','/2/query'),urls[0].replace('/1/query','/0/query')]:
         try:
             query=urlencode(dict(where="isimpaired='Y'",outStatistics=json.dumps(stats,separators=(',',':')),groupByFieldsForStatistics='state',returnGeometry='false',f='json'))
             with urlopen(endpoint.split('?')[0]+'?'+query,timeout=20) as r:
                 result=json.load(r)
                 print('US aggregate',json.dumps([x['attributes'] for x in result.get('features',[])])[:3400],result.get('error'))
         except Exception as e: print(str(e)[:130])
+    for state in ('FL','NJ'):
+        sample=urlencode(dict(where="isimpaired='Y' AND state='"+state+"'",outFields='OBJECTID,state,assessmentunitname,assessmentunitidentifier,waterbodyreportlink,reportingcycle',returnGeometry='false',orderByFields='assessmentunitname,OBJECTID',resultOffset=0,resultRecordCount=2,f='json'))
+        with urlopen(base.replace('/1/query','/2/query')+'?'+sample,timeout=20) as r: print('Area example',json.load(r).get('features',[])[:1])
     if not (any(ok[:2]) and ok[2]):
         raise SystemExit('Check available map sources')
