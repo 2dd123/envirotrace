@@ -670,7 +670,9 @@ def main():
                     assert t.evaluate("map.getZoom()<7 && coverage.length>40")
                     t.wait_for_timeout(1800)
                     screenshot(t,"mobile-us")
-                    assert t.evaluate("document.querySelector('header').scrollWidth<=innerWidth+1")
+                    for width in [320,360,375,390,412,430,768,390]:
+                        t.set_viewport_size({"width":width,"height":844})
+                        assert t.evaluate("document.querySelector('header').scrollWidth<=innerWidth+1 && $('sourcesBtn').getBoundingClientRect().right<=innerWidth"),width
                     t.click("#sourcesBtn")
                     assert t.evaluate("$('infoScroll').scrollWidth<=$('infoScroll').clientWidth+1")
                     screenshot(t,"mobile-sources")

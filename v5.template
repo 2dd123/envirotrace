@@ -1559,13 +1559,24 @@ header #brandButton,body.dark header #brandButton{display:flex;align-items:cente
  #sources #syncPanel{padding:11px 13px}
  #surface #airLegend{max-width:59%;max-height:20%;font-size:13px}
 }
-@media(max-width:375px){
+@media(max-width:424px){
+ header{padding:0 5px;gap:4px}
+ header>span:empty{display:none}
+ header #brandButton{margin-right:auto!important}
+ header #mobile{padding-inline:7px}
+ header button{min-height:40px}
+ header #theme,header #usView{width:36px;height:40px}
+ header #sourcesBtn{padding-inline:6px}
+ header #brandButton .brandStack b{font-size:16px}
+}
+@media(max-width:388px){
  header{padding:0 5px;gap:3px}
+ header #mobile{padding-inline:5px;font-size:12px}
  header #brandButton .brandStack b{font-size:15px}
  header #sourcesBtn{padding:5px;font-size:12px!important}
  header #theme,header #usView{width:32px}
  header #brandButton .twoD{width:26px;height:26px;font-size:12px}
  #surface #zoomGlyph{display:none}
 }
-@media(max-width:335px){header #brandButton .twoD{display:none}}
+@media(max-width:363px){header #brandButton .twoD{display:none}header #brandButton .brandStack b{font-size:14px}header #sourcesBtn{padding-inline:4px}}
 </style></html>
