@@ -1,18 +1,27 @@
-# EnviroTrace V18
+# EnviroTrace V19
 
 A U.S. map of environmental reports, cleanup programs and population health. The interactive test site is owner-only. The GitHub workflows publish data files and build artifacts only.
 
 ## Choosing a place
 
-Search by city, ZIP, county or coordinates. City and ZIP results use reference points. Address lookup contacts the Census geocoder when requested. Map tiles and optional water layers require requests for the area being viewed. Feed checks use identical public file URLs regardless of location. They send no address, coordinates or custom geometry.
+The default view opens on the contiguous United States. Use the region button or type a state name or two-letter abbreviation to jump anywhere, including Alaska and Hawaii. The #cleanup and #streams links are St. Louis examples. Search by city, ZIP, county or coordinates. City and ZIP results use reference points. Address lookup contacts the Census geocoder when requested. Map tiles and optional water layers require requests for the area being viewed. Feed checks use identical public file URLs regardless of location. They send no address, coordinates or custom geometry.
 
 Pan to update the visible results and export filtered records. Search or choose **Check this area** for a nearby summary. Select a radius of 1, 3, 5 or 10 miles to create a report that stays fixed as the map moves. **Select area** also supports a circle, square, rectangle or freeform polygon. Shape reports cover all loaded layers and years regardless of filters. CSV includes point records, site and tract information and source links. GeoJSON downloads provide the selection boundary and record points separately.
 
 ## Map views
 
-**Overview** shows recent air readings, historical reports and health at the map center. Use **Records** for the filterable list and exports. **Health** shades counties by a single selected cancer incidence measure, grouped by the lower quarter, middle half and upper quarter of available county rates. Select a county to read its reporting period, age-adjusted rate and confidence interval. These comparisons do not combine exposure and health data.
+**Overview** separates report markers and AirNow observations at broad zoom. Select Show air map to switch. Local views combine these and show a health estimate at the center when available. Use **Records** for the filterable list and exports. **Health** shades counties by a single selected cancer incidence measure, grouped by the lower quarter, middle half and upper quarter of available county rates. Select a county to read its reporting period, age-adjusted rate and confidence interval. These comparisons do not combine exposure and health data.
 
 **Layers** switches between USGS topo and imagery. If a tile fails, the client requests its coarser parent tiles and crops the matching portion. A banner identifies reduced detail or missing coverage. Retry to request fresh tiles. These images can be from different dates.
+
+## Cleanup records and map key
+
+Map key stays open during navigation. It lists local record counts and enabled layers. Classification thresholds remain consistent across geographic areas. Select the region name to choose a state or territory. This moves the map without constraining cleanup searches to the selected state. Overlapping county boundaries identify relevant state supplements. Geography is approximate. The cleanup directory and area reports include programs independently of visible pins or historical filters. The directory lists records near the map center first and accepts property names, IDs and state codes.
+
+* EPA Superfund and EPA Brownfields use national program reference points. The latest available location does not define an affected parcel.
+* [EPA Cleanups in My Community](https://www.epa.gov/cleanups/cleanups-my-community-about-data) supplies public RCRA corrective action baseline facilities in all 50 states. The importer uses the EPA baseline flag and handler ID. A missing completion flag is not proof that cleanup is ongoing. See individual EPA profiles for details.
+* [Missouri DNR E-Start](https://gis.dnr.mo.gov/host/rest/services/e_start/e_start/MapServer/2) outlines and [Illinois EPA Brownfields](https://geoservices.epa.illinois.gov/arcgis/rest/services/Land/BrownfieldsService/MapServer/0) points are separate state supplements. Illinois dates describe program completion where available. The same property may appear in both federal and state lists. Do not sum program records as unique sites. Other states retain federal sources.
+* Select several programs in Layers, then Done. At a broad scale the map reports counts before it draws markers. Zoom to 7 for Superfund, 9 for RCRA, 11 for Brownfields and state supplements. Loaded records are available through Browse cleanup records even at broad scales.
 
 ## Water records
 
@@ -38,4 +47,4 @@ The daily job packages gzip layers with SHA-256 digests and saves them to the ex
 
 ## Development
 
-Edit v5.template, map-tools.js and sync.js. Run python3 -m unittest -v test_refresh, python3 refresh_sources.py, python3 build.py and python3 test.py with Playwright Chromium installed. The internal standalone filename is EnviroTrace-v5.html. Actions retains the versioned HTML, status JSON and layout examples. The test suite simulates delayed updates and outages, checks radius and spatial filtering, and verifies CSV/GeoJSON parity. See AGENTS.md and STATUS.md for release constraints.
+Edit v5.template, regions.js, map-tools.js and sync.js. Run python3 -m unittest -v test_refresh, python3 refresh_sources.py, python3 build.py and python3 test.py with Playwright Chromium installed. The internal standalone filename is EnviroTrace-v5.html. Actions retains the versioned HTML, status JSON and layout examples. The test suite simulates delayed updates and outages, checks radius and spatial filtering, and verifies CSV/GeoJSON parity. See AGENTS.md and STATUS.md for release constraints.
