@@ -4,21 +4,14 @@ from refresh_sources import fetch
 from pathlib import Path
 
 def check():
-    params=urllib.parse.urlencode(dict(where="OBJECTID>0",orderByFields="OBJECTID ASC",outFields="OBJECTID,IEPAID,SiteName,SiteActive,SiteCity",outSR=4326,resultRecordCount=2,f="json"))
-    il="https://geoservices.epa.illinois.gov/arcgis/rest/services/"
-    for route in ["Environmental", "Environmental/IEPA_BOL_SiteRemediationProgram/MapServer","Land","Land/SrpSites/MapServer"]:
-        try:
-            service=il+route
-            desc=json.loads(fetch(service+"?f=json"))
-            print("IL schema",route,desc.get("error",desc.get("services",desc.get("layers"))) )
-            for layer in desc.get("layers",[])[:4]:
-                url=service+"/"+str(layer["id"])+"/query?"
-                print("IL rows",json.loads(fetch(url+params)).get("features"))
-                print("IL total",fetch(url+"where=1%3D1&returnCountOnly=true&f=json")[:140])
-                query=urllib.parse.urlencode(dict(where="1=1",outFields="*",outSR=4326,resultRecordCount=1,f="json"))
-                data=json.loads(fetch(url+query))
-                print("IL fields",[a["name"] for a in data.get("fields",[])][:44],data.get("error"))
-        except Exception as e: print("IL",e)
+    layer="https://geoservices.epa.illinois.gov/arcgis/rest/services/Land/BrownfieldsService/MapServer/0/query?"
+    params=urllib.parse.urlencode(dict(where="OBJECTID>0",orderByFields="OBJECTID ASC",outFields="OBJECTID,IEPA_ID,Property_Name,ACRES_ID_,Contaminant,Completion",outSR=4326,resultRecordCount=1000,f="json"))
+    try:
+        data=json.loads(fetch(layer+params))
+        print("Illinois",data.get("error"),len(data.get("features",[])),data.get("exceededTransferLimit"))
+        print("IL sample",data.get("features",[])[:2])
+        print("IL total",fetch(layer+"where=1%3D1&returnCountOnly=true&f=json")[:150])
+    except Exception as e: print("Illinois",e)
     data=fetch("https://dmap-prod-oms-edc.s3.amazonaws.com/OLEM/OLEM-OPM/cimc_export.gpkg.zip")
     print("EPA",len(data))
     with tempfile.TemporaryDirectory() as td,zipfile.ZipFile(io.BytesIO(data)) as z:
