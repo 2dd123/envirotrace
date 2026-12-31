@@ -68,13 +68,7 @@ jobs:
           # A queued run may be based on the commit before the hourly refresh.
           # Only fast-forward over independent files. Never overwrite newer program data.
           git fetch --no-tags origin main
-          if git merge-base --is-ancestor HEAD FETCH_HEAD && ! git diff --name-only HEAD FETCH_HEAD | grep -qvE '^(feeds/air\.json|README\.md|STATUS\.md) feeds/
-          if ! git diff --cached --quiet; then
-            git commit -m 'Refresh tested public source datasets [skip ci]'
-            git push origin HEAD:main
-          fi
-  # Testing only: public deployment intentionally disabled pending explicit review.
-; then
+          if git merge-base --is-ancestor HEAD FETCH_HEAD && ! git diff --name-only HEAD FETCH_HEAD | grep -qvE '^(feeds/air\.json|README\.md|STATUS\.md)$'; then
             git merge --ff-only FETCH_HEAD
           fi
           git add source_updates.json feeds/

@@ -134,3 +134,5 @@ EPA's CIMC GeoPackage contains 3,968 distinct corrective-action IDs before geogr
 V19 candidate. National entry and state picker, intersecting state program overlays, live map key and program counts, searchable cleanup list, EPA CIMC corrective action baseline and Illinois EPA property points, nearby and drawn report integration with point exports. Eight parser tests and syntax checks passed locally. Pending source refresh and Chromium tests. Keep V18 owner-only until verified.
 
 V19 run 52995041701 passed browser tests and imported 3,966 RCRA points and 162 Illinois records. A concurrent AirNow commit blocked snapshot persistence. Added a guarded fast-forward over independent hourly and documentation changes only. Fixed conditional program links in detail, added state search and separate air display at broad zoom, extended export and phone tests. No public release.
+
+The workflow parser rejected the fast-forward condition before any jobs ran. Corrected the expression and verified the workflow and Bash syntax locally. Rerun all tests.
