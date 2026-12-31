@@ -126,3 +126,5 @@ V18 run 52933224726 passed desktop and phone viewport tests. Live browser loaded
 Isolate live map testing from offline route mocks. Check the split site on fresh phone and desktop browser contexts, including direct water example and both map switch directions.
 
 V18 live diagnostics 52933952623 passed in clean Chromium contexts with the split scripts. Fresh 390px #streams view loaded 17 records and all 12 imagery tiles, retained 17 after switching to all 12 topo tiles. Fresh 1440px map loaded all 25 topo tiles and then all 25 imagery tiles. Native resolution on all four views. Confirmed visually. This resolves the earlier optional screenshot uncertainty. Repeated EPA service check found 50 states across line and area results. No changes to the deployed preview. Physical-device user testing remains open.
+
+V19 preflight. The current key has fixed entries and state boundaries are Missouri only. Verify EPA national corrective action and Illinois SRP data before integrating. Keep national layers available and adapt local sources and counts to visible records. V18 remains owner-only during tests.

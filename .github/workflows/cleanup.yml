@@ -1,0 +1,16 @@
+name: Check cleanup coverage
+on:
+  workflow_dispatch:
+  push:
+    paths: ['check_cleanup.py', '.github/workflows/cleanup.yml']
+permissions:
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -u check_cleanup.py
