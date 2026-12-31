@@ -2,7 +2,7 @@ name: Map service diagnostics
 on:
   workflow_dispatch:
   push:
-    paths: ['check_map_services.py', '.github/workflows/maps.yml']
+    paths: ['check_map_services.py', 'check_map_browser.py', '.github/workflows/maps.yml']
 permissions:
   contents: read
 jobs:
@@ -12,3 +12,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 check_map_services.py
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python build.py
+      - run: python -m pip install playwright && python -m playwright install --with-deps chromium
+      - run: python -u check_map_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: map-screen-diagnostics
+          path: tile-*.png
+          retention-days: 5
