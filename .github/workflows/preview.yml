@@ -7,6 +7,7 @@ on:
     paths:
       - 'v5.template'
       - 'build.py'
+      - 'places.py'
       - 'feeds.py'
       - 'sync.js'
       - 'map-tools.js'
@@ -37,6 +38,8 @@ jobs:
       - name: Check public data sources and retain last good snapshots
         timeout-minutes: 5
         run: timeout --kill-after=10s 270s python -u refresh_sources.py
+      - name: Validate Census places and county reference points
+        run: python -u places.py
       - run: python build.py
       - run: python -m pip install playwright
       - run: python -m playwright install --with-deps chromium
@@ -72,7 +75,7 @@ jobs:
           if git merge-base --is-ancestor HEAD FETCH_HEAD && ! git diff --name-only HEAD FETCH_HEAD | grep -qvE '^(feeds/air\.json|README\.md|STATUS\.md)$'; then
             git merge --ff-only FETCH_HEAD
           fi
-          git add source_updates.json feeds/
+          git add source_updates.json census_points.json feeds/
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh tested public source datasets [skip ci]'
             git push origin HEAD:main
