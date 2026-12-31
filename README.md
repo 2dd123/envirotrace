@@ -1,4 +1,4 @@
-# EnviroTrace V17
+# EnviroTrace V18
 
 A U.S. map of environmental reports, cleanup programs and population health. The interactive test site is owner-only. The GitHub workflows publish data files and build artifacts only.
 
@@ -6,7 +6,21 @@ A U.S. map of environmental reports, cleanup programs and population health. The
 
 Search by city, ZIP, county or coordinates. City and ZIP results use reference points. Address lookup contacts the Census geocoder when requested. Map tiles and optional water layers require requests for the area being viewed. Feed checks use identical public file URLs regardless of location. They send no address, coordinates or custom geometry.
 
-Pan to update the visible results and export filtered records. Search or choose **Check around map center** for a nearby summary. Select a radius of 1, 3, 5 or 10 miles to create a report that stays fixed as the map moves. **Select area** also supports a circle, square, rectangle or freeform polygon. Shape reports cover all loaded layers and years regardless of filters. CSV includes point records, site and tract information and source links. GeoJSON downloads provide the selection boundary and record points separately.
+Pan to update the visible results and export filtered records. Search or choose **Check this area** for a nearby summary. Select a radius of 1, 3, 5 or 10 miles to create a report that stays fixed as the map moves. **Select area** also supports a circle, square, rectangle or freeform polygon. Shape reports cover all loaded layers and years regardless of filters. CSV includes point records, site and tract information and source links. GeoJSON downloads provide the selection boundary and record points separately.
+
+## Map views
+
+**Overview** shows recent air readings, historical reports and health at the map center. Use **Records** for the filterable list and exports. **Health** shades counties by a single selected cancer incidence measure, grouped by the lower quarter, middle half and upper quarter of available county rates. Select a county to read its reporting period, age-adjusted rate and confidence interval. These comparisons do not combine exposure and health data.
+
+**Layers** switches between USGS topo and imagery. If a tile fails, the client requests its coarser parent tiles and crops the matching portion. A banner identifies reduced detail or missing coverage. Retry to request fresh tiles. These images can be from different dates.
+
+## Water records
+
+**All waterways** is a USGS reference overlay. **Impaired waters** adds EPA ATTAINS assessment lines and area polygons at local zoom. Pink lines are stream units. Shading indicates an assessment boundary, sometimes including land. Select a feature or use the list in the map status button. **Browse U.S. records** supports state or territory and optional name or ID search, with up to 12 records per geometry type per page. The #streams example opens a St. Louis view with aerial imagery.
+
+The app queries the [ATTAINS assessment service](https://gispub.epa.gov/arcgis/rest/services/OW/ATTAINS_Assessment/MapServer) and falls back to [EPA NEPAssist](https://geopub.epa.gov/ArcGIS/rest/services/NEPAssist/Water/MapServer). Both report assessment decisions by cycle. Only positive impairment flags are included and only fields labeled Cause are displayed as reported causes. A listing alone cannot establish current contamination, severity, travel paths or individual exposure. Missing assessments leave conditions unknown.
+
+Checking an area sends a rounded bounding rectangle to EPA. State record searches send the selected code and search term. Local map requests are delayed during pans, canceled on movement and bounded to 400 results per geometry type. Warnings mark incomplete results. The browser checks higher-resolution paths against the drawn shape locally. Use **Check impaired waters** or enable the overlay before drawing. The area CSV includes retrieved assessments. The separate stream GeoJSON contains complete intersecting line paths and excludes area polygons. Line counts, assessment areas and point exports use different units.
 
 ## Interpreting the report
 
@@ -24,4 +38,4 @@ The daily job packages gzip layers with SHA-256 digests and saves them to the ex
 
 ## Development
 
-Edit v5.template and sync.js. Run python3 -m unittest -v test_refresh, python3 refresh_sources.py, python3 build.py and python3 test.py with Playwright Chromium installed. The internal standalone filename is EnviroTrace-v5.html. Actions retains the versioned HTML, status JSON and layout examples. The test suite simulates delayed updates and outages, checks radius and spatial filtering, and verifies CSV/GeoJSON parity. See AGENTS.md and STATUS.md for release constraints.
+Edit v5.template, map-tools.js and sync.js. Run python3 -m unittest -v test_refresh, python3 refresh_sources.py, python3 build.py and python3 test.py with Playwright Chromium installed. The internal standalone filename is EnviroTrace-v5.html. Actions retains the versioned HTML, status JSON and layout examples. The test suite simulates delayed updates and outages, checks radius and spatial filtering, and verifies CSV/GeoJSON parity. See AGENTS.md and STATUS.md for release constraints.
