@@ -118,3 +118,5 @@ V18 map service preflight. Added a read-only diagnostic for USGS imagery and two
 V18 map check. Both EPA services returned impaired lines, cycle fields and cause metadata. USGS imagery and topo returned tiles. Avoid unavailable imagery-topo endpoint. Check additional regions and national state counts.
 
 National stream check ran across five regional samples. The EPA line service returned 48 state codes plus DC and Guam. Check area and point geometry for states with no line records before finalizing coverage.
+
+V18 candidate. EPA area records cover the two missing state codes in line results, yielding all 50 states across both geometry types. Added local queries with EPA failover, evidence and export, state record browser, coarser USGS tile fallback, county comparison view and stream example. Validate real and simulated services, mobile and desktop usability before private preview.

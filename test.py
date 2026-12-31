@@ -67,6 +67,77 @@ def main():
                 assert t.is_visible("#start")
                 t.keyboard.press("Escape")
                 assert not t.is_visible("#bar")
+                checkpoint("Imagery parent fallback and EPA line and area workflow")
+                tiles="https://basemap.nationalmap.gov/**"
+                t.unroute(tiles)
+                t.evaluate("()=>{hide(); map.setView([38.64,-90.22],12,{animate:false})}")
+                def parent(route):
+                    if "/tile/11/" in route.request.url:
+                        route.fulfill(body='<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#254154"/></svg>',content_type="image/svg+xml")
+                    else:
+                        route.abort()
+                t.route(tiles,parent)
+                t.evaluate("switchBase(true)")
+                t.wait_for_function("()=>document.querySelectorAll('[data-quality=coarse] img[src*=USGSImageryOnly]').length>=4")
+                assert t.evaluate("()=>[...document.querySelectorAll('[data-quality=coarse] img')].some(i=>i.style.width==='200%'&&i.style.left==='-100%')")
+                t.unroute(tiles)
+                t.route(tiles,lambda route:route.abort())
+                t.evaluate("switchBase(false)")
+                t.wait_for_function("()=>!$('tileStatus').hidden && $('tileStatus').textContent.includes('unavailable')")
+                epa="https://gispub.epa.gov/arcgis/rest/services/OW/ATTAINS_Assessment/MapServer/**"
+                backup="https://geopub.epa.gov/ArcGIS/rest/services/NEPAssist/Water/MapServer/**"
+                hits=[]
+                def water_rows(route):
+                    hits.append(route.request.url)
+                    area="/2/query" in route.request.url
+                    info=dict(OBJECTID=22,organizationid='MDNR',assessmentunitidentifier='A2' if area else 'S1',assessmentunitname='Test basin' if area else 'Test creek',isimpaired='Y',state='MO',reportingcycle=2024,pathogens='Cause',mercury='Meeting Criteria',ecological_use='Not Supporting',waterbodyreportlink='https://mywaterway.epa.gov/waterbody-report/MDNR/S1/2024')
+                    geometry={"rings":[[[-90.23,38.63],[-90.23,38.65],[-90.21,38.65],[-90.21,38.63],[-90.23,38.63]]]} if area else {"paths":[[[-90.32,38.64],[-90.12,38.64]]]}
+                    rows=[dict(attributes=info,geometry=geometry)]
+                    if 'returnGeometry=false' in route.request.url: rows=[dict(attributes=info)]
+                    route.fulfill(headers={"Access-Control-Allow-Origin":"*"},json={"features":rows})
+                t.route(epa,lambda route:route.abort())
+                t.route(backup,water_rows)
+                assert not hits and not t.is_checked("#impaired")
+                t.click("#layerBtn")
+                t.check("#impaired")
+                t.wait_for_function("()=>$('streamStatus').textContent.includes('2 impaired')")
+                t.click("#streamStatus")
+                t.locator("#streamResults summary").filter(has_text='Test creek').click()
+                assert "Pathogens" in t.inner_text("#streamResults") and "Mercury" not in t.inner_text("#streamResults")
+                t.locator("#streamResults .streamFocus:visible").first.click()
+                assert t.is_visible("#backReport")
+                t.click("#backReport")
+                t.click("#card .x")
+                t.click("#layerBtn")
+                t.click("#streamIndexBtn")
+                t.select_option("#waterState","MO")
+                t.locator("#stateUnits summary").filter(has_text='Test basin').click()
+                t.locator("#stateUnits .streamFocus:visible").first.click()
+                t.wait_for_selector("#backReport")
+                assert "assessment area" in t.inner_text("#placeType")
+                t.click("#backReport")
+                t.click("#card .x")
+                t.evaluate("()=>radiusArea([38.64,-90.22],1)")
+                t.wait_for_selector("#areaWaterDetails")
+                assert t.evaluate("selection.water.items.length===2")
+                assert t.evaluate("!touchesLine(selection,[[-90.32,38.54],[-90.32,38.74],[-90.12,38.74]])")
+                assert t.evaluate("parseWater({attributes:{isimpaired:'N'}},streamServices[0])===null")
+                t.click("#areaWaterDetails summary")
+                with t.expect_download(timeout=10000) as dl:
+                    t.click("#waterGIS")
+                import json
+                lines=json.loads(dl.value.path().read_text())["features"]
+                assert len(lines)==1 and lines[0]["geometry"]["type"]=="MultiLineString"
+                with t.expect_download(timeout=10000) as dl:
+                    t.click("#exportSelection")
+                wr=read_csv(dl.value)
+                assert len([r for r in wr if r['Layer'].startswith('EPA impaired')])==2
+                t.get_by_role("button",name="Clear area",exact=True).click()
+                t.unroute(epa)
+                t.unroute(backup)
+                t.evaluate("()=>{waterCache.clear();resetAll()}")
+                assert not t.is_checked("#impaired") and t.evaluate("streams.getLayers().length===0")
+                checkpoint("Both water geometry paths, report, export and alternate EPA endpoint passed")
                 checkpoint("USGS overlay is off by default and resets after a failed request")
                 assert not t.is_checked("#waterToggle")
                 hydro=[]
@@ -118,6 +189,10 @@ def main():
                 assert not t.is_visible("#card")
                 t.wait_for_selector("#scoreMain .metricHead")
                 t.wait_for_timeout(1500)
+                try:
+                    t.wait_for_function("()=>document.querySelectorAll('.leaflet-tile img[src*=USGSImageryOnly]').length>=4",timeout=12000)
+                    checkpoint("USGS imagery loaded %s visible tile images"%t.locator(".leaflet-tile img[src*=USGSImageryOnly]").count())
+                except Exception: checkpoint("Live imagery unavailable")
                 screenshot(t,"imagery-sites")
                 t.evaluate("() => {brownPins.getLayers().find(m=>!m.getTooltip()?.options.permanent).fire('click')}")
                 assert t.is_visible("#siteCheck")
@@ -368,6 +443,7 @@ def main():
                 t.click("#fullReport")
                 assert t.is_visible("#evidence")
                 t.click("#card .x")
+                t.click("#modeHealth")
                 t.click("#mobileHealth")
                 t.wait_for_function("() => !!document.querySelector('#trinfo')?.textContent",timeout=15000)
                 assert t.is_visible("#card")
@@ -375,6 +451,7 @@ def main():
                 screenshot(t, "mobile-health")
                 assert not errors, errors
                 t.click("#card .x")
+                t.click("#modeOverview")
                 t.click("#shapeBtn")
                 t.click("#centerRadius")
                 t.select_option("#radiusChoice","3")
@@ -438,13 +515,33 @@ def main():
                     t.unroute("https://basemap.nationalmap.gov/**")
                     t.evaluate("() => { basemap.redraw(); }")
                     try:
-                        t.wait_for_function("() => !basemap.isLoading() && [...document.querySelectorAll('.leaflet-tile')].filter(i=>i.complete&&i.naturalWidth>0).length>=4",timeout=12000)
+                        t.wait_for_function("() => [...document.querySelectorAll('.leaflet-tile img')].filter(i=>i.complete&&i.naturalWidth>0).length>=4",timeout=12000)
                         screenshot(t,"mobile-basemap")
                         t.set_viewport_size({"width":1440,"height":940})
-                        t.wait_for_function("() => !basemap.isLoading() && [...document.querySelectorAll('.leaflet-tile')].filter(i=>i.complete&&i.naturalWidth>0).length>=4",timeout=12000)
+                        t.wait_for_function("() => [...document.querySelectorAll('.leaflet-tile img')].filter(i=>i.complete&&i.naturalWidth>0).length>=4",timeout=12000)
                         screenshot(t,"desktop-basemap")
                     except Exception as e:
                         checkpoint("Live basemap screenshot unavailable")
+                    t.set_viewport_size({"width":1440,"height":940})
+                    t.evaluate("streamExample()")
+                    t.wait_for_function("()=>!$('streamStatus').disabled",timeout=23000)
+                    checkpoint("Live water overlay "+t.inner_text("#streamStatus"))
+                    screenshot(t,"water-example")
+                    if t.evaluate("streams.getLayers().length"):
+                        t.click("#streamStatus")
+                        t.locator("#streamResults summary").first.click()
+                        screenshot(t,"water-details")
+                        t.click("#card .x")
+                    t.set_viewport_size({"width":390,"height":844})
+                    t.wait_for_timeout(1100)
+                    t.wait_for_function("()=>!$('streamStatus').disabled",timeout=23000)
+                    screenshot(t,"mobile-water")
+                    t.evaluate("nationalStreams()")
+                    t.select_option("#waterState","FL")
+                    t.wait_for_function("()=>!$('stateWaterResults').textContent.includes('Checking')",timeout=31000)
+                    checkpoint("Florida state browser "+t.inner_text("#stateWaterResults")[:115])
+                    screenshot(t,"mobile-index")
+                    assert not errors,errors
             except Exception:
                 screenshot(t, "failure-diagnostic")
                 raise
