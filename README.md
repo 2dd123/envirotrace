@@ -1,4 +1,4 @@
-# EnviroTrace V19
+# EnviroTrace V20
 
 A U.S. map of environmental reports, cleanup programs and population health. The interactive test site is owner-only. The GitHub workflows publish data files and build artifacts only.
 
@@ -39,6 +39,24 @@ Checking an area sends a rounded bounding rectangle to EPA. State record searche
 * CDC PLACES models the share of adults reporting fair or poor health. Subtracting from 100% gives good or better health. The 95% confidence interval is transformed by subtracting the upper and lower limits from 100% in that order. **Why this number?** opens the calculation and links to the tract record. The comparison uses the median of available tract estimates for that same year, requiring at least 50,000 estimates. Above or below is shown only when the entire local interval lies on one side of the reference point. This is descriptive, with no adjustment for population differences or benchmark uncertainty. See [CDC guidance](https://www.cdc.gov/places/faqs/).
 * A drawn selection includes intersecting whole tracts, even if only a small portion overlaps. For one year of data the summary uses the median of available estimates, weighting each tract equally. Different years are kept separate and no pooled median is shown. See **View tract data** to explore individual estimates. These values cannot establish a custom population rate, overall neighborhood health ranking, exposure or causation.
 
+## Zoom guidance and source information
+
+When a selected layer needs a closer view, choose **Zoom in to view**. For a program marker the button can center on the closest available record. For an eligible air reading just outside the screen, **Zoom out to view** keeps the center and widens the map. **Return to view** restores the original map until you move it again.
+
+| Layer | Minimum map zoom |
+| --- | --- |
+| County health, Superfund | 7 |
+| Annual air monitors | 8 |
+| Tract summary, RCRA corrective action | 9 |
+| Impaired waters | 10, sometimes closer to meet query size limits |
+| Waterways, Brownfields, state programs | 11 |
+
+Recent AirNow suggestions require a reporting point within 50 miles of the center, outside the viewport, within the past three hours and consistent with the state filter. Annual monitor suggestions use the selected pollutant, standard, year and units. Distances describe map navigation only. Missing coverage provides no evidence of safety.
+
+Open **Sources** for the searchable catalog, feed status and links. The **Guide** explains the scope of the overview, radius and custom shape. **Policies** describes limitations and external requests. **About** identifies 2D Automated Solutions LLC and provides a correction contact. Direct links use #sources, #guide, #policies and #about. Arrow keys, Home and End move between tabs. Escape closes the dialog. The #brief link previews the alternate title without renaming files or datasets.
+
+The initial loading screen prevents interactions while the offline snapshot initializes and shows a retry option after 18 seconds or on failure. Full nationwide data can still take time to load on slower connections.
+
 ## Source updates
 
 The hourly AirNow job at minute 43 UTC validates reporting areas and protects against a backwards observation date. The daily preview workflow at 10:17 UTC attempts imports from EPA TRI, AirData, cleanup programs, CDC PLACES, Missouri DNR, AirNow and NOAA. NCI county incidence gets a reachability check only. Schedules may run late and source coverage varies. On a failed import the daily process retains existing records and records the attempted check.
@@ -47,4 +65,4 @@ The daily job packages gzip layers with SHA-256 digests and saves them to the ex
 
 ## Development
 
-Edit v5.template, regions.js, map-tools.js and sync.js. Run python3 -m unittest -v test_refresh, python3 refresh_sources.py, python3 build.py and python3 test.py with Playwright Chromium installed. The internal standalone filename is EnviroTrace-v5.html. Actions retains the versioned HTML, status JSON and layout examples. The test suite simulates delayed updates and outages, checks radius and spatial filtering, and verifies CSV/GeoJSON parity. See AGENTS.md and STATUS.md for release constraints.
+Edit v5.template, regions.js, guide.js, map-tools.js and sync.js. Run python3 -m unittest -v test_refresh, python3 refresh_sources.py, python3 build.py and python3 test.py with Playwright Chromium installed. The internal standalone filename is EnviroTrace-v5.html. Actions retains the versioned HTML, status JSON and layout examples. The test suite simulates delayed updates and outages, checks radius and spatial filtering, and verifies CSV/GeoJSON parity. See AGENTS.md and STATUS.md for release constraints.
